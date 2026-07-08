@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trasiego | Control de Horas Inteligente para tu Empresa</title>
+    <meta name="description" content="Trasiego es una plataforma PWA de control horario y registro de asistencia con análisis IA, autenticación biométrica WebAuthn, modo offline, geolocalización y más. Sin instalaciones complejas.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- CSS Estilos -->
+    <link rel="stylesheet" href="landing_assets/css/style.css">
+    <!-- Icono Favicon -->
+    <link rel="icon" type="image/png" href="app/assets/img/icon-192.png">
+</head>
+<body>
+
+    <!-- Fondos de Brillo Gradual -->
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Navegación Superior -->
+    <header>
+        <div class="navbar-container">
+            <a href="#" class="brand">
+                <img src="app/assets/img/logo.png" alt="Trasiego Logo">
+                <span>TRASIEGO</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#caracteristicas" class="nav-link">Características</a></li>
+                <li><a href="#interfaces" class="nav-link">Interfaces</a></li>
+                <li><a href="#simulador" class="nav-link">Simulador</a></li>
+                <li><a href="#tecnologia" class="nav-link">Tecnología</a></li>
+                <li><a href="#seguridad" class="nav-link">Seguridad</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-btn" aria-label="Cambiar tema">
+                    <svg viewBox="0 0 24 24">
+                        <!-- Icono dinámico inyectado por JS -->
+                    </svg>
+                </button>
+                <a href="./app/" class="btn btn-primary" id="launch-app-btn">
+                    Entrar a la App
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <main class="container">
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    Progressive Web App · Sin instalación requerida
+                </div>
+                <h1>Control Horario <span>Inteligente</span>, Simple y Sin Conexión</h1>
+                <p>Gestiona los fichajes de tus trabajadores con una plataforma PWA moderna de alto rendimiento. IA integrada, autenticación biométrica, geolocalización, autoajuste con cortesía horaria y sincronización offline en cualquier lugar.</p>
+                <div class="hero-ctas">
+                    <a href="./app/" class="btn btn-primary btn-large">
+                        Acceder a la Aplicación
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                    <a href="#simulador" class="btn btn-secondary btn-large">Ver Simulador</a>
+                </div>
+            </div>
+            
+            <div class="hero-image-wrapper">
+                <!-- Float Badge 1 -->
+                <div class="floating-badge badge-1">
+                    <div class="badge-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    </div>
+                    <div class="badge-text">
+                        <div>Estado en Red</div>
+                        <div>Sincronizado · Offline</div>
+                    </div>
+                </div>
+
+                <!-- Imagen Mockup -->
+                <div class="mockup-frame">
+                    <img src="landing_assets/img/dashboard_mockup.png" alt="Trasiego Admin Dashboard Mockup">
+                </div>
+
+                <!-- Float Badge 2 -->
+                <div class="floating-badge badge-2">
+                    <div class="badge-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <div class="badge-text">
+                        <div>Protección CSRF + WebAuthn</div>
+                        <div>Seguridad Máxima</div>
+                    </div>
+                </div>
+
+                <!-- Float Badge 3 -->
+                <div class="floating-badge badge-3">
+                    <div class="badge-icon badge-icon-ai">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                    </div>
+                    <div class="badge-text">
+                        <div>Cortesía Horaria</div>
+                        <div>Auto-ajuste sin incidencia</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Estadísticas -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">99.9%</div>
+                    <div class="stat-label">Disponibilidad del Servidor</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">+10k</div>
+                    <div class="stat-label">Fichajes Procesados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0%</div>
+                    <div class="stat-label">Pérdida de Datos (Modo Offline)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">&lt; 1s</div>
+                    <div class="stat-label">Tiempo de Respuesta API</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Características Clave -->
+        <section id="caracteristicas" class="features-section">
+            <div class="section-header">
+                <h2>Características Diseñadas para tu Empresa</h2>
+                <p>Nuestra plataforma combina simplicidad visual con herramientas avanzadas para ofrecer control total sobre las jornadas laborales.</p>
+            </div>
+            
+            <div class="features-grid">
+                <!-- Offline PWA -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </div>
+                    <h3>Modo Offline PWA</h3>
+                    <p>Soporte completo Progressive Web App. Si te quedas sin conexión, los fichajes se guardan localmente y se sincronizan al recuperar internet conservando la hora real del cliente.</p>
+                </div>
+
+                <!-- Cortesía Horaria -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </div>
+                    <h3>Cortesía Horaria</h3>
+                    <p>Cada turno tiene un margen de tolerancia configurable. Si un trabajador ficha dentro del margen de cortesía, la hora se autoajusta a la obligatoria y <strong>no se genera incidencia</strong>.</p>
+                </div>
+
+                <!-- Firma Digital Canvas -->
+                <div class="feature-card feature-card-highlight">
+                    <div class="feature-new-badge">NUEVO</div>
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    </div>
+                    <h3>Firma Digital en Caliente</h3>
+                    <p>Lienzo interactivo Canvas táctil y de ratón para firmar el parte mensual. Las firmas se guardan en formato Base64 PNG y se incrustan en reportes PDF firmados con marca de tiempo.</p>
+                </div>
+
+                <!-- Mapa GPS Leaflet.js -->
+                <div class="feature-card feature-card-highlight">
+                    <div class="feature-new-badge">NUEVO</div>
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
+                    </div>
+                    <h3>Mapa GPS y Geocercas</h3>
+                    <p>Integración de Leaflet.js para ubicar geográficamente centros de trabajo, sus radios de acción y los fichajes diarios, señalando infracciones de geofencing con marcadores parpadeantes y sirenas (🚨).</p>
+                </div>
+
+                <!-- Calendario Laboral Grid -->
+                <div class="feature-card feature-card-highlight">
+                    <div class="feature-new-badge">NUEVO</div>
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <h3>Calendario de Ausencias</h3>
+                    <p>Rejilla mensual interactiva en CSS Grid para gestionar vacaciones, bajas médicas y días propios. Las ausencias aprobadas del día en curso excluyen al empleado de las alarmas del panel.</p>
+                </div>
+
+                <!-- Notificaciones Push PWA -->
+                <div class="feature-card feature-card-highlight">
+                    <div class="feature-new-badge">NUEVO</div>
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    </div>
+                    <h3>Notificaciones Push PWA</h3>
+                    <p>Avisos nativos del sistema operativo a través del Service Worker de la PWA. Envía alertas al trabajador sobre resoluciones de vacaciones e incidencias con redirección click-through.</p>
+                </div>
+
+                <!-- Dashboard con Chart.js -->
+                <div class="feature-card feature-card-highlight">
+                    <div class="feature-new-badge">NUEVO</div>
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line><line x1="2" y1="20" x2="2" y2="8"></line></svg>
+                    </div>
+                    <h3>Dashboard con Chart.js</h3>
+                    <p>Panel visual analítico con gráficos interactivos dinámicos: gráficos de área de resumen semanal, doughnut de estado diario del personal en vivo y barras de horas con degradados premium.</p>
+                </div>
+
+                <!-- WebAuthn Biométrico -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <h3>Autenticación Biométrica</h3>
+                    <p>Inicio de sesión mediante WebAuthn y huella dactilar o Face ID del dispositivo. Registro seguro de claves públicas criptográficas para acceso sin contraseña.</p>
+                </div>
+
+                <!-- Foto de Perfil -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <h3>Foto de Perfil de Usuario</h3>
+                    <p>Todos los usuarios pueden subir y actualizar su foto de perfil desde el panel "Mi Perfil". La imagen queda vinculada a su cuenta y visible en el panel de administración.</p>
+                </div>
+
+                <!-- Análisis IA -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <h3>Análisis de IA</h3>
+                    <p>Módulo de análisis inteligente con soporte para OpenAI, Gemini y Claude. Genera resúmenes ejecutivos de asistencia, tendencias y recomendaciones en lenguaje natural.</p>
+                </div>
+
+                <!-- Exportación PDF/Excel -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <h3>Informes PDF y Excel</h3>
+                    <p>Exporta informes de asistencia, retrasos y solicitudes mensuales con un solo clic. Generados en segundos gracias a jsPDF y SheetJS integrados de forma nativa.</p>
+                </div>
+
+                <!-- Auditoría -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
+                    </div>
+                    <h3>Auditoría e Integridad</h3>
+                    <p>Sistema de registros (Logs) que captura todas las acciones administrativas críticas: ediciones manuales, logins, análisis de IA y resolución de incidencias.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detalle de Módulos e Interfaces (Roles) -->
+        <section id="interfaces" class="interfaces-section">
+            <div class="section-header">
+                <h2>Explora las Tres Interfaces de la Plataforma</h2>
+                <p>Trasiego proporciona una experiencia adaptada a las necesidades específicas de cada perfil dentro de la organización.</p>
+            </div>
+
+            <!-- Trabajador / Empleado -->
+            <div class="interface-row">
+                <div class="interface-text">
+                    <div class="interface-badge">PERFIL OPERATIVO</div>
+                    <h3>1. Módulo del Trabajador (Empleado)</h3>
+                    <p>Una interfaz ligera optimizada para dispositivos móviles (PWA) enfocada en la rapidez de registro y la transparencia horaria:</p>
+                    <ul class="interface-list">
+                        <li><strong>Fichaje Inteligente:</strong> Botón dinámico de un solo toque con auto-ajuste de tolerancia.</li>
+                        <li><strong>Calendario Laboral (CSS Grid):</strong> Visualización mensual con colores semánticos para vacaciones, bajas médicas y asuntos propios.</li>
+                        <li><strong>Firma Digital de Jornadas:</strong> Canvas táctil integrado para firmar digitalmente la hoja de firmas del mes y adjuntarla automáticamente al PDF oficial.</li>
+                        <li><strong>Fichajes Offline y Geolocalizados:</strong> Control de geofence por GPS y sincronización desatendida al recuperar la red.</li>
+                    </ul>
+                </div>
+                <div class="interface-image-wrapper">
+                    <div class="mockup-frame">
+                        <img src="landing_assets/img/worker_mockup.png" alt="Trasiego Worker Interface Mockup">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsable / Manager -->
+            <div class="interface-row reverse">
+                <div class="interface-image-wrapper">
+                    <div class="mockup-frame">
+                        <img src="landing_assets/img/manager_mockup.png" alt="Trasiego Manager Dashboard Mockup">
+                    </div>
+                </div>
+                <div class="interface-text">
+                    <div class="interface-badge">SUPERVISIÓN Y CONTROL</div>
+                    <h3>2. Módulo del Responsable (Manager)</h3>
+                    <p>Panel de administración y control táctico para la gestión directa de equipos humanos y centros de trabajo:</p>
+                    <ul class="interface-list">
+                        <li><strong>Dashboard en Tiempo Real:</strong> Estadísticas de asistencia, puntualidad y personal activo hoy, impulsadas por gráficos dinámicos de Chart.js.</li>
+                        <li><strong>Mapa GPS de Geofencing:</strong> Ubicación geográfica en tiempo real sobre mapa interactivo Leaflet de los fichajes diarios y la geocerca permitida de cada centro.</li>
+                        <li><strong>Gestión de Vacaciones y Bajas:</strong> Aprobación centralizada del calendario de ausencias de sus subordinados con exclusión automática de alertas críticas.</li>
+                        <li><strong>Informes y Asistente IA:</strong> Descarga de partes firmados en PDF/Excel y auditoría analítica del personal con modelos LLM integrados.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Administrador General / Super Manager -->
+            <div class="interface-row">
+                <div class="interface-text">
+                    <div class="interface-badge">ADMINISTRACIÓN Y SEGURIDAD</div>
+                    <h3>3. Administrador General (Super Manager)</h3>
+                    <p>Consola técnica de alto nivel para el control de integridad, seguridad y mantenimiento de la infraestructura empresarial:</p>
+                    <ul class="interface-list">
+                        <li><strong>Auditoría de Bitácora (Logs):</strong> Registro detallado, secuencial y blindado de cada acción administrativa o fallo de seguridad en el sistema.</li>
+                        <li><strong>Copias de Seguridad SQL:</strong> Creación manual y restauración atómica en un clic de backups de base de datos en streaming.</li>
+                        <li><strong>Gestión de Recursos Globales:</strong> Control absoluto sobre el catálogo de usuarios, asignación de roles de seguridad y configuración de áreas y centros.</li>
+                    </ul>
+                </div>
+                <div class="interface-image-wrapper">
+                    <div class="mockup-frame">
+                        <img src="landing_assets/img/superadmin_mockup.png" alt="Trasiego Superadmin Interface Mockup">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulador Interactivo -->
+        <section id="simulador" class="simulator-section">
+            <div class="sim-info">
+                <h2>Simulador de Fichaje en Vivo</h2>
+                <p>Prueba en tiempo real cómo responde nuestra aplicación al fichaje de un trabajador según su turno, el margen de cortesía configurado y la hora real de llegada.</p>
+                <div class="sim-steps">
+                    <div class="sim-step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <h4>Configura las condiciones del turno</h4>
+                            <p>Define la hora obligatoria de entrada, el margen de cortesía del turno y la hora a la que simularás que llega el trabajador.</p>
+                        </div>
+                    </div>
+                    <div class="sim-step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <h4>Registra la entrada</h4>
+                            <p>Presiona el botón verde. El sistema evaluará si el fichaje es puntual, está dentro de la cortesía horaria o genera una incidencia de retraso.</p>
+                        </div>
+                    </div>
+                    <div class="sim-step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <h4>Finaliza con el fichaje de salida</h4>
+                            <p>Presiona el botón rojo para fichar la salida y restablecer la simulación.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sim-widget-wrapper">
+                <div class="simulator-widget">
+                    <!-- Notch del móvil -->
+                    <div class="phone-notch"></div>
+                    
+                    <!-- Cabecera del móvil -->
+                    <div class="phone-header">
+                        <div class="phone-title">Fichaje · Trasiego</div>
+                        <div class="phone-status-dot"></div>
+                    </div>
+                    
+                    <!-- Pantalla principal del móvil -->
+                    <div class="phone-body">
+                        <!-- Reloj -->
+                        <div class="phone-time-display">
+                            <div class="phone-time" id="sim-phone-time">08:00:00</div>
+                            <div class="phone-date" id="sim-phone-date">Sábado, 5 Jul</div>
+                        </div>
+
+                        <!-- Botón circular central -->
+                        <button class="phone-clock-btn" id="phone-clock-btn">
+                            <span id="phone-btn-label">ENTRADA</span>
+                            <span id="phone-btn-sub" style="font-size: 0.7rem; opacity: 0.8; font-weight: 500;">Fichar Inicio</span>
+                        </button>
+
+                        <!-- Controles de simulación -->
+                        <div class="sim-controls">
+                            <div class="sim-select-group">
+                                <label for="sim-mandatory-time">Hora obligatoria de contrato:</label>
+                                <select id="sim-mandatory-time" class="sim-select">
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="16:00">16:00 PM</option>
+                                </select>
+                            </div>
+                            <div class="sim-select-group">
+                                <label for="sim-grace-minutes">Margen de cortesía del turno:</label>
+                                <select id="sim-grace-minutes" class="sim-select">
+                                    <option value="0">0 min (sin cortesía)</option>
+                                    <option value="10">10 minutos</option>
+                                    <option value="15" selected>15 minutos</option>
+                                    <option value="30">30 minutos</option>
+                                </select>
+                            </div>
+                            <div class="sim-select-group">
+                                <label for="sim-clock-time">Hora real del fichaje:</label>
+                                <select id="sim-clock-time" class="sim-select">
+                                    <option value="-15">15 min antes (Temprano)</option>
+                                    <option value="0" selected>En punto (Puntual)</option>
+                                    <option value="10">+10 min tarde (En cortesía)</option>
+                                    <option value="20">+20 min tarde (Incidencia)</option>
+                                    <option value="45">+45 min tarde (Retraso grave)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toast Flotante simulado -->
+                    <div class="phone-toast" id="phone-toast">
+                        <div class="phone-toast-icon"></div>
+                        <div id="phone-toast-text">Notificación</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pila Tecnológica -->
+        <section id="tecnologia" class="tech-section">
+            <div class="section-header">
+                <h2>Tecnología Utilizada en el Desarrollo</h2>
+                <p>Construido sobre una pila limpia, robusta y con librerías optimizadas para maximizar la velocidad y seguridad sin frameworks pesados.</p>
+            </div>
+            
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🌐</div>
+                    <h4>HTML5 &amp; CSS3</h4>
+                    <p>Diseño responsivo, fluidos efectos de cristal y transiciones nativas adaptables a temas.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">⚡</div>
+                    <h4>JavaScript (ES6+)</h4>
+                    <p>Lógica dinámica de cliente asíncrona, control de PWA y manipulación eficiente del DOM.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🐘</div>
+                    <h4>PHP 8.2 (Procedural)</h4>
+                    <p>Backend ultraligero y modular estructurado en servicios REST sin dependencias externas.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🗄️</div>
+                    <h4>MySQL / MariaDB</h4>
+                    <p>Almacenamiento relacional estructurado con el motor transaccional InnoDB.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">📱</div>
+                    <h4>PWA (Offline)</h4>
+                    <p>Service workers activos y caché inteligente para disponibilidad completa sin conexión.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🔑</div>
+                    <h4>WebAuthn (FIDO2)</h4>
+                    <p>Autenticación biométrica sin contraseña con claves públicas criptográficas y soporte passkey.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🤖</div>
+                    <h4>IA Multi-Proveedor</h4>
+                    <p>Módulo de análisis compatible con OpenAI GPT, Google Gemini y Anthropic Claude.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🔒</div>
+                    <h4>PDO &amp; BCRYPT</h4>
+                    <p>Acceso blindado a la base de datos y hashes de contraseñas con CSRF token protection.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">📄</div>
+                    <h4>jsPDF</h4>
+                    <p>Generación y maquetación de informes en PDF estructurados directamente en el cliente.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">📊</div>
+                    <h4>SheetJS</h4>
+                    <p>Procesamiento y exportación de reportes de jornadas a hojas de cálculo Excel (XLSX).</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🗺️</div>
+                    <h4>Geolocation API</h4>
+                    <p>Validación de ubicación GPS en fichajes con fórmula de Haversine y radio de geofence por centro.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-logo-wrapper">🛡️</div>
+                    <h4>CSRF Protection</h4>
+                    <p>Tokens criptográficos de sesión validados en cada petición modificadora de estado del servidor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Seguridad -->
+        <section id="seguridad" class="security-section">
+            <div class="security-container">
+                <div>
+                    <div class="security-badge-icon">🛡️</div>
+                    <h2>Seguridad a Nivel Empresarial</h2>
+                    <p>La protección de los datos de asistencia y el historial laboral es nuestra prioridad absoluta. El sistema integra múltiples capas de seguridad activa y pasiva.</p>
+                </div>
+                <ul class="security-list">
+                    <li class="security-item">
+                        <div class="security-item-check">✓</div>
+                        <div class="security-item-text">
+                            <h4>Protección Integral CSRF</h4>
+                            <p>Token criptográfico único de sesión validado en cada petición POST/PUT/DELETE. Bloqueo con 403 Forbidden ante cualquier petición ilegítima de origen cruzado.</p>
+                        </div>
+                    </li>
+                    <li class="security-item">
+                        <div class="security-item-check">✓</div>
+                        <div class="security-item-text">
+                            <h4>Autenticación WebAuthn (FIDO2)</h4>
+                            <p>Inicio de sesión biométrico sin contraseña con claves criptográficas de curva elíptica registradas por dispositivo. Resistente a phishing y ataques de replay.</p>
+                        </div>
+                    </li>
+                    <li class="security-item">
+                        <div class="security-item-check">✓</div>
+                        <div class="security-item-text">
+                            <h4>Protección contra Inyecciones SQL</h4>
+                            <p>Sentencias parametrizadas y preparadas con PDO desactivando emulaciones del lado del cliente. Ninguna entrada de usuario llega sin sanitizar a la base de datos.</p>
+                        </div>
+                    </li>
+                    <li class="security-item">
+                        <div class="security-item-check">✓</div>
+                        <div class="security-item-text">
+                            <h4>Cifrado de Alta Complejidad</h4>
+                            <p>Uso sistemático del algoritmo BCRYPT para contraseñas y tokens de sesión generados con entropía criptográfica real (random_bytes con fallback OpenSSL).</p>
+                        </div>
+                    </li>
+                    <li class="security-item">
+                        <div class="security-item-check">✓</div>
+                        <div class="security-item-text">
+                            <h4>Bloqueo de Acceso a Directorios</h4>
+                            <p>Directivas de seguridad en archivos <code>.htaccess</code> impiden la visualización de configuraciones, backups o descargas directas de archivos sensibles.</p>
+                        </div>
+                    </li>
+                    <li class="security-item">
+                        <div class="security-item-check">✓</div>
+                        <div class="security-item-text">
+                            <h4>Transacciones InnoDB Atómicas</h4>
+                            <p>Operaciones complejas aseguradas en base de datos mediante procesos reversibles ante cualquier error de red o fallo de integridad referencial.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Banner Llamada a la Acción -->
+        <section class="cta-banner">
+            <h2>Prueba el Control Horario del Futuro</h2>
+            <p>Empieza a optimizar la asistencia y el registro de horas en tu negocio hoy mismo. Sin instalaciones complejas ni pagos ocultos.</p>
+            <a href="./app/" class="btn btn-primary btn-large">
+                Entrar a la Aplicación
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container" style="padding-top: 0; padding-bottom: 20px;">
+            <p>© 2026 Trasiego. Todos los derechos reservados. Diseñado para Control de Horas.</p>
+            <div class="footer-links">
+                <a href="#caracteristicas" class="footer-link">Características</a>
+                <a href="#interfaces" class="footer-link">Interfaces</a>
+                <a href="#simulador" class="footer-link">Simulador</a>
+                <a href="#seguridad" class="footer-link">Seguridad</a>
+                <a href="./app/TECH_STACK.md" class="footer-link" target="_blank">Stack Tecnológico</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica de Landing -->
+    <script src="landing_assets/js/landing.js"></script>
+</body>
+</html>

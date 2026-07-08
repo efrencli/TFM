@@ -1,0 +1,13 @@
+# Configuración para TRASIEGO
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /trasiego/
+    
+    # Si el archivo o directorio existe, lo servimos directamente
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    # De lo contrario, todo va al index.php
+    RewriteRule . index.php [L]
+</IfModule>

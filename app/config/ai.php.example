@@ -1,0 +1,23 @@
+<?php
+// Configuración para el Módulo de Análisis Inteligente de IA (Trasiego) - Plantilla
+return [
+    'active_provider' => 'openai', // Opciones: 'openai', 'claude', 'gemini', 'local'
+    'providers' => [
+        'openai' => [
+            'api_key' => getenv('OPENAI_API_KEY') ?: 'TU_OPENAI_API_KEY',
+            'model' => 'gpt-4o-mini',
+        ],
+        'claude' => [
+            'api_key' => getenv('CLAUDE_API_KEY') ?: 'TU_CLAUDE_API_KEY',
+            'model' => 'claude-3-5-haiku-20241022',
+        ],
+        'gemini' => [
+            'api_key' => getenv('GEMINI_API_KEY') ?: 'TU_GEMINI_API_KEY',
+            'model' => 'gemini-1.5-flash',
+        ],
+        'local' => [
+            'api_url' => getenv('LOCAL_LLM_URL') ?: 'http://localhost:11434/api/generate',
+            'model' => 'llama3',
+        ]
+    ]
+];
