@@ -41,7 +41,7 @@ El backend está diseñado como una API RESTful modular y ligera escrita en PHP 
     *   **PHP 8.2:** Utilizado para el procesamiento en el servidor, validaciones, seguridad y APIs.
 
 *   **Paradigma de Programación:**
-    *   **Procedural (Procedimental):** La lógica de negocio, enrutamiento y acceso a base de datos están implementados mediante scripts lineales y funciones globales centralizadas, facilitando un flujo de ejecución directo y fácil de auditar.
+    *   **Procedural (Procedimental):** Lógica de negocio, enrutamiento y acceso a base de datos están implementados mediante scripts lineales y funciones globales centralizadas, facilitando un flujo de ejecución directo y fácil de auditar.
 
 *   **Arquitectura de Directorios:**
     *   `index.php`: Archivo Front Controller y punto de entrada único para la interfaz gráfica.
@@ -96,11 +96,13 @@ El backend está diseñado como una API RESTful modular y ligera escrita en PHP 
     | `shifts` | `id`, `name`, `start_time`, `end_time`, **`grace_minutes`** (margen de cortesía en minutos), `created_at` |
     | `centers` | `id`, `name`, `latitude`, `longitude`, `geofence_radius` (metros), `created_at` |
     | `areas` | `id`, `name`, `created_at` |
-    | `requests` | `id`, `user_id`, `date`, `start_time`, `end_time`, `in_time`, `out_time`, `type` (`IN`/`OUT`/`BOTH`), `reason`, `admin_comment`, `processed_by`, `processed_at`, `status` (`PENDING`/`APPROVED`/`REJECTED`), `created_at` |
+    | `requests` | `id`, `user_id`, `date`, `start_time`, `end_time`, `type` (`IN`/`OUT`/`BOTH`), `reason`, `admin_comment`, `processed_by`, `processed_at`, `status` (`PENDING`/`APPROVED`/`REJECTED`), `created_at` |
     | `notifications` | `id`, `user_id`, `message`, `type` (`INFO`/`WARNING`/`SUCCESS`/`DANGER`), `is_read`, `action_page`, `created_at` |
     | `logs` | `id`, `user_id`, `action`, `created_at` |
-    | `password_requests` | `id`, `worker_name`, `status` (`PENDING`/`DONE`), `created_at` |
+    | `password_requests` | `id`, `worker_name`, `status` (`PENDING`/`RESOLVED`), `created_at` |
     | `user_credentials` | `id` (credentialId), `user_id`, `public_key` (PEM), `sign_count`, `created_at` |
+    | `monthly_signatures` | `id`, `user_id`, `year`, `month`, `signature_data` (Base64 PNG), `signed_at` |
+    | `absences` | `id`, `user_id`, `start_date`, `end_date`, `type` (`VACATION`/`SICK_LEAVE`/`PERSONAL_DAYS`), `status` (`PENDING`/`APPROVED`/`REJECTED`), `reason`, `processed_by`, `processed_at`, `created_at` |
 
 ---
 
@@ -138,7 +140,7 @@ El backend está diseñado como una API RESTful modular y ligera escrita en PHP 
     *   Las carpetas críticas `/config/` y `/backups/` tienen directivas `Deny from all` impidiendo la descarga directa de credenciales o archivos SQL.
 
 *   **Sanitización de Entradas:**
-    *   `cleanInput()` aplica `htmlspecialchars` y `strip_tags` sistemáticamente para mitigar ataques XSS.
+    *   `cleanInput()` aplica `htmlspecialchars` and `strip_tags` sistemáticamente para mitigar ataques XSS.
 
 *   **Validación de Subida de Archivos (Avatar):**
     *   Verificación doble de tipo MIME con `finfo_file()` y extensión de archivo.

@@ -70,41 +70,41 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             <span>Vacaciones</span>
         </a>
-        <a href="#" class="nav-item" id="nav-admin" style="display: none;" data-page="admin">
+        <a href="#" class="nav-item" id="nav-admin" data-page="admin">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <span>Panel</span>
         </a>
 
         <!-- Enlaces administrativos expandidos exclusivos para la barra lateral en Desktop -->
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_workers" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_workers">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
             <span>Equipo</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_clocks" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_clocks">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             <span>Fichajes</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_incidents" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_incidents">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
             <span>Incidencias</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_requests" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_requests">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             <span>Peticiones</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_absences" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_absences">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             <span>Vacaciones</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_reports" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_reports">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
             <span>Informes</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_map" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_map">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             <span>Mapa GPS</span>
         </a>
-        <a href="#" class="nav-item admin-only-desktop" data-page="admin_ai" style="display: none;">
+        <a href="#" class="nav-item admin-only-desktop" data-page="admin_ai">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.813 15.904L9 21L8.188 15.904L3 15L8.188 14.096L9 9L9.813 14.096L15 15L9.813 15.904Z"></path><path d="M19 7l-.8 2.2-.2.8.2.8.8.2 2.2.8-2.2.8-.2.8.2.8.8.2 2.2.8-2.2.8-.2.8.2.8.8.2 2.2.8"></path></svg>
             <span>Análisis IA</span>
         </a>

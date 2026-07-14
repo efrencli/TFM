@@ -381,12 +381,9 @@ const App = {
         document.getElementById('global-logout-btn').style.display = 'block';
         document.getElementById('notifications-btn').style.display = 'block';
         this.checkNotifications();
-        if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
-            document.getElementById('nav-admin').style.display = 'flex';
-            document.querySelectorAll('.admin-only-desktop').forEach(el => {
-                el.style.display = 'flex';
-            });
-        }
+        
+        const isAdmin = this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER';
+        document.body.classList.toggle('is-admin', isAdmin);
 
         // Solicitar permisos de notificación nativa
         if ('Notification' in window && Notification.permission === 'default') {
@@ -773,6 +770,7 @@ const App = {
     },
 
     renderLogin() {
+        document.body.classList.remove('is-admin');
         document.getElementById('bottom-nav').style.display = 'none';
         document.getElementById('global-logout-btn').style.display = 'none';
         document.getElementById('notifications-btn').style.display = 'none';
@@ -1505,7 +1503,7 @@ const App = {
                     <div style="display: flex; align-items: center; justify-content: space-between; font-size:0.85rem; color:var(--accent-blue); font-weight:700;">
                         <span style="display:flex; align-items:center; gap:8px;">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            Mapa de Geofencing en Vivo
+                            Mapa GPS
                         </span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </div>
@@ -1551,7 +1549,7 @@ const App = {
                 <h3>Geolocalización y Geocercas</h3>
             </div>
             
-            <div style="display: grid; grid-template-columns: 280px 1fr; gap: 20px; flex-wrap: wrap;" class="map-layout-grid">
+            <div class="map-layout-grid">
                 <!-- Panel Lateral Informativo -->
                 <div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 15px; margin: 0; min-height: 480px; max-height: 80vh; overflow-y: auto;">
                     <span class="card-title" style="color:var(--accent-blue); font-weight:800; font-size:0.9rem; margin:0;">ESTADÍSTICAS GPS HOY</span>

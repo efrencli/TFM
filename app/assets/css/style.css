@@ -270,6 +270,16 @@ input:focus, select:focus, textarea:focus {
     stroke: var(--accent);
 }
 
+/* Control de visibilidad de menús administrativos */
+#nav-admin,
+.admin-only-desktop {
+    display: none;
+}
+
+body.is-admin #nav-admin {
+    display: flex;
+}
+
 /* Tablas */
 .table-container {
     overflow-x: auto;
@@ -716,6 +726,22 @@ tr:last-child td {
         stroke: var(--accent-blue);
     }
 
+    /* Mostrar menú completo de administración en barra lateral (desktop) */
+    body.is-admin .admin-only-desktop {
+        display: flex;
+    }
+
+    /* Ocultar opciones personales de trabajador para administradores en escritorio */
+    body.is-admin .nav-item[data-page="requests"],
+    body.is-admin .nav-item[data-page="absences"] {
+        display: none !important;
+    }
+
+    /* Ocultar accesos rápidos de móvil en desktop */
+    .mobile-only-admin-grid {
+        display: none !important;
+    }
+
     .container {
         grid-area: main;
         max-width: 1200px;
@@ -1146,6 +1172,20 @@ tr:last-child td {
 @media (min-width: 992px) {
     .absence-layout-grid {
         grid-template-columns: 350px 1fr;
+    }
+}
+
+/* --- RESPONSIVE MAP LAYOUT GRID --- */
+.map-layout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .map-layout-grid {
+        grid-template-columns: 280px 1fr;
     }
 }
 

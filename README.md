@@ -51,7 +51,7 @@ Este proyecto corresponde al **Trabajo Fin de Máster (TFM)** del **Máster en D
 1. **Funcionamiento e Integridad Offline (PWA):** Los empleados pueden fichar su entrada o salida en zonas sin cobertura. La aplicación encola los fichajes localmente en el dispositivo y los sincroniza automáticamente con el servidor una vez restablecida la red, preservando la hora real del cliente.
 2. **Cortesía Horaria Inteligente:** Cada turno tiene un margen de tolerancia configurable en minutos (`grace_minutes`). Si el trabajador ficha dentro del margen de cortesía, la hora se autoajusta automáticamente a la obligatoria sin generar incidencias.
 3. **Geolocalización y Geocercas (Geofencing):** Captura coordenadas geográficas GPS en el fichaje y calcula la distancia respecto a su centro de trabajo. Si el registro se produce fuera del radio permitido, el sistema lo etiqueta como "Fuera de Rango" para auditoría.
-4. **Módulo de Firma Digital en Caliente (Canvas Pad):** Módulo que permite a los trabajadores firmar mensualmente su hoja de jornada de forma interactiva en la pantalla táctil de su móvil o con el ratón. La firma se almacena en base de datos en formato Base64 PNG e **inunda los informes mensuales en PDF** oficiales junto a marcas de tiempo de validación legal.
+4. **Módulo de Firma Digital en Caliente (Canvas Pad):** Módulo que permite a los trabajadores firmar mensualmente su hoja de jornada de forma interactiva en la pantalla táctil de su móvil o con el ratón. La firma se almacena en base de datos en formato Base64 PNG e **incrusta en los informes mensuales en PDF** oficiales junto a marcas de tiempo de validación legal.
 5. **Mapa GPS y Geofencing Interactivo (Leaflet.js):** Panel visual para el supervisor que dibuja un mapa interactivo con la distribución geográfica de los centros (con círculos que representan la geocerca permitida) y de los fichajes diarios, resaltando con pins parpadeantes de sirena (🚨) los fichajes ilegítimos realizados fuera de rango.
 6. **Módulo de Calendario y Ausencias (Grid Calendar):** Calendario laboral interactivo para el empleado que renderiza visualmente sus vacaciones (`VACATION`), bajas médicas (`SICK_LEAVE`) y asuntos propios (`PERSONAL_DAYS`) con códigos de colores intuitivos.
 7. **Notificaciones Push Nativas (PWA Notification API):** Sistema de notificaciones en tiempo real del sistema operativo. Mediante el Service Worker, la aplicación alerta al empleado de cambios en su estado (vacaciones aprobadas, etc.) y le redirige automáticamente a la sección correspondiente al pulsar sobre la notificación.
@@ -150,11 +150,12 @@ El proyecto incluye un completo script semillero que genera automáticamente dat
 / Trasiego (Raíz del TFM)
 ├── index.html                    # Landing Page promocional con simulador interactivo
 ├── README.md                     # Este archivo con la documentación detallada
+├── TECH_STACK.md                 # Memoria de arquitectura técnica y seguridad ampliada
+├── landing_assets/               # Hojas de estilo, JS e imágenes de la Landing Page
 ├── app/                          # Directorio central de la lógica del sistema SPA / PWA
     ├── index.php                 # Front Controller y contenedor HTML único de la SPA
     ├── service-worker.js         # Service Worker PWA (caches GET, bypass POST, clicks notif)
     ├── manifest.json             # Manifiesto PWA para instalación en móviles y escritorio
-    ├── TECH_STACK.md             # Memoria de arquitectura técnica y seguridad ampliada
     ├── backups/                  # Copias de seguridad SQL (.htaccess protegido)
     ├── uploads/avatars/          # Almacenamiento de fotos de perfil de usuarios
     ├── config/                   # Archivos de configuración de base de datos e IA

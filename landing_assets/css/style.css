@@ -879,7 +879,8 @@ footer p {
 .footer-links {
     display: flex;
     justify-content: center;
-    gap: 24px;
+    gap: 16px 24px;
+    flex-wrap: wrap;
 }
 
 .footer-link {
@@ -890,6 +891,13 @@ footer p {
 
 .footer-link:hover {
     color: var(--text-primary);
+}
+
+/* Tech Grid — 4 columnas con 12 tarjetas (Base desktop) */
+.tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
 }
 
 /* Responsividad */
@@ -1041,23 +1049,7 @@ footer p {
     letter-spacing: 0.5px;
 }
 
-/* ==========================================================================
-   Features Grid — 3 columnas con hasta 12 tarjetas
-   ========================================================================== */
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-}
-
-/* ==========================================================================
-   Tech Grid — 4 columnas con 12 tarjetas
-   ========================================================================== */
-.tech-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-}
+/* Opciones duplicadas eliminadas para permitir que la responsividad funcione correctamente */
 
 /* ==========================================================================
    Toast de cortesía (grace)
