@@ -176,10 +176,32 @@ switch ($action) {
             $workerName = $_SESSION['name'];
             $msg = "Nueva solicitud de fichaje de: $workerName";
             
-            $admins = $pdo->query("SELECT id FROM users WHERE role IN ('SUPER_MANAGER', 'MANAGER') AND status = 'ACTIVE'")->fetchAll();
+            $stmtWorker = $pdo->prepare("SELECT center_id, area_id FROM users WHERE id = ?");
+            $stmtWorker->execute([$_SESSION['user_id']]);
+            $workerInfo = $stmtWorker->fetch();
+
+            $admins = $pdo->query("SELECT id, role, center_id, area_id FROM users WHERE role IN ('SUPER_MANAGER', 'MANAGER') AND status = 'ACTIVE'")->fetchAll();
             foreach ($admins as $admin) {
-                $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type) VALUES (?, ?, 'WARNING')");
-                $notif->execute([$admin['id'], $msg]);
+                $shouldNotify = false;
+                if ($admin['role'] === 'SUPER_MANAGER') {
+                    $shouldNotify = true;
+                } else if ($admin['role'] === 'MANAGER') {
+                    $match = true;
+                    if ($admin['center_id'] && intval($admin['center_id']) !== intval($workerInfo['center_id'])) {
+                        $match = false;
+                    }
+                    if ($admin['area_id'] && intval($admin['area_id']) !== intval($workerInfo['area_id'])) {
+                        $match = false;
+                    }
+                    if ($match) {
+                        $shouldNotify = true;
+                    }
+                }
+                
+                if ($shouldNotify) {
+                    $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type) VALUES (?, ?, 'WARNING')");
+                    $notif->execute([$admin['id'], $msg]);
+                }
             }
 
             $pdo->commit();

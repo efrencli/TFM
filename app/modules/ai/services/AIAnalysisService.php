@@ -17,10 +17,16 @@ use PDO;
 class AIAnalysisService {
     private PDO $pdo;
     private AIProviderInterface $provider;
+    private bool $isManager;
+    private ?int $centerId;
+    private ?int $areaId;
 
-    public function __construct(PDO $pdo, AIProviderInterface $provider) {
+    public function __construct(PDO $pdo, AIProviderInterface $provider, bool $isManager = false, ?int $centerId = null, ?int $areaId = null) {
         $this->pdo = $pdo;
         $this->provider = $provider;
+        $this->isManager = $isManager;
+        $this->centerId = $centerId;
+        $this->areaId = $areaId;
     }
 
     /**
@@ -50,9 +56,39 @@ class AIAnalysisService {
             'by_shift' => []
         ];
 
+        // Construir filtros de mánager reutilizables
+        $userFilter = "role = 'WORKER' AND status = 'ACTIVE'";
+        $userParams = [];
+        if ($this->isManager) {
+            if ($this->centerId !== null) {
+                $userFilter .= " AND center_id = ?";
+                $userParams[] = $this->centerId;
+            }
+            if ($this->areaId !== null) {
+                $userFilter .= " AND area_id = ?";
+                $userParams[] = $this->areaId;
+            }
+        }
+
         // 1. Total de Empleados Activos
-        $stmt = $this->pdo->query("SELECT COUNT(*) as count FROM users WHERE role = 'WORKER' AND status = 'ACTIVE'");
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM users WHERE $userFilter");
+        $stmt->execute($userParams);
         $stats['global']['total_workers'] = (int)$stmt->fetch()['count'];
+
+        // Filtro de clocks para mánager
+        $clockFilter = "";
+        $clockParams = [$startDate, $endDate];
+        if ($this->isManager) {
+            $clockFilter .= " AND u.role = 'WORKER'";
+            if ($this->centerId !== null) {
+                $clockFilter .= " AND u.center_id = ?";
+                $clockParams[] = $this->centerId;
+            }
+            if ($this->areaId !== null) {
+                $clockFilter .= " AND u.area_id = ?";
+                $clockParams[] = $this->areaId;
+            }
+        }
 
         // 2. Fichajes para horas trabajadas, horas extra, departamentos, centros, turnos
         $stmt = $this->pdo->prepare("
@@ -66,10 +102,10 @@ class AIAnalysisService {
             LEFT JOIN areas a ON u.area_id = a.id
             LEFT JOIN centers cen ON u.center_id = cen.id
             LEFT JOIN shifts s ON c.shift_id = s.id
-            WHERE c.date BETWEEN ? AND ?
+            WHERE c.date BETWEEN ? AND ? $clockFilter
             ORDER BY c.user_id, c.date, c.real_time
         ");
-        $stmt->execute([$startDate, $endDate]);
+        $stmt->execute($clockParams);
         $clocks = $stmt->fetchAll();
 
         // Agrupación y cálculo en PHP para emparejar IN y OUT
@@ -133,13 +169,29 @@ class AIAnalysisService {
         $stats['global']['total_hours_worked'] = round($totalWorkedSeconds / 3600, 1);
         $stats['global']['total_overtime_hours'] = round($overtimeSeconds / 3600, 1);
 
+        // Filtro para incidencias y retrasos de mánager
+        $lateFilter = "";
+        $lateParams = [$startDate, $endDate];
+        if ($this->isManager) {
+            $lateFilter .= " AND u.role = 'WORKER'";
+            if ($this->centerId !== null) {
+                $lateFilter .= " AND u.center_id = ?";
+                $lateParams[] = $this->centerId;
+            }
+            if ($this->areaId !== null) {
+                $lateFilter .= " AND u.area_id = ?";
+                $lateParams[] = $this->areaId;
+            }
+        }
+
         // 3. Incidencias de retraso globales y agrupadas
         $stmt = $this->pdo->prepare("
             SELECT COUNT(*) as count 
-            FROM clocks 
-            WHERE is_incident = 1 AND incident_type = 'LATE' AND date BETWEEN ? AND ?
+            FROM clocks c
+            JOIN users u ON c.user_id = u.id
+            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ? $lateFilter
         ");
-        $stmt->execute([$startDate, $endDate]);
+        $stmt->execute($lateParams);
         $stats['global']['total_lateness_incidents'] = (int)$stmt->fetch()['count'];
 
         // Retrasos por Departamento
@@ -148,10 +200,10 @@ class AIAnalysisService {
             FROM clocks c
             JOIN users u ON c.user_id = u.id
             LEFT JOIN areas a ON u.area_id = a.id
-            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ?
+            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ? $lateFilter
             GROUP BY area_name
         ");
-        $stmt->execute([$startDate, $endDate]);
+        $stmt->execute($lateParams);
         $deptLateness = $stmt->fetchAll();
 
         // Retrasos por Centro
@@ -160,33 +212,50 @@ class AIAnalysisService {
             FROM clocks c
             JOIN users u ON c.user_id = u.id
             LEFT JOIN centers cen ON u.center_id = cen.id
-            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ?
+            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ? $lateFilter
             GROUP BY center_name
         ");
-        $stmt->execute([$startDate, $endDate]);
+        $stmt->execute($lateParams);
         $centerLateness = $stmt->fetchAll();
 
         // Retrasos por Turno
         $stmt = $this->pdo->prepare("
             SELECT COALESCE(s.name, 'Sin Turno') as shift_name, COUNT(*) as count
             FROM clocks c
+            JOIN users u ON c.user_id = u.id
             LEFT JOIN shifts s ON c.shift_id = s.id
-            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ?
+            WHERE c.is_incident = 1 AND c.incident_type = 'LATE' AND c.date BETWEEN ? AND ? $lateFilter
             GROUP BY shift_name
         ");
-        $stmt->execute([$startDate, $endDate]);
+        $stmt->execute($lateParams);
         $shiftLateness = $stmt->fetchAll();
+
+        // Filtro de solicitudes para mánager
+        $reqFilter = "";
+        $reqParams = [$startDate, $endDate];
+        if ($this->isManager) {
+            $reqFilter .= " AND u.role = 'WORKER'";
+            if ($this->centerId !== null) {
+                $reqFilter .= " AND u.center_id = ?";
+                $reqParams[] = $this->centerId;
+            }
+            if ($this->areaId !== null) {
+                $reqFilter .= " AND u.area_id = ?";
+                $reqParams[] = $this->areaId;
+            }
+        }
 
         // 4. Solicitudes de Fichaje
         $stmt = $this->pdo->prepare("
             SELECT COUNT(*) as total,
-                   COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending,
-                   COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END), 0) as approved,
-                   COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0) as rejected
-            FROM requests
-            WHERE date BETWEEN ? AND ?
+                   COALESCE(SUM(CASE WHEN r.status = 'PENDING' THEN 1 ELSE 0 END), 0) as pending,
+                   COALESCE(SUM(CASE WHEN r.status = 'APPROVED' THEN 1 ELSE 0 END), 0) as approved,
+                   COALESCE(SUM(CASE WHEN r.status = 'REJECTED' THEN 1 ELSE 0 END), 0) as rejected
+            FROM requests r
+            JOIN users u ON r.user_id = u.id
+            WHERE r.date BETWEEN ? AND ? $reqFilter
         ");
-        $stmt->execute([$startDate, $endDate]);
+        $stmt->execute($reqParams);
         $reqs = $stmt->fetch();
         if ($reqs) {
             $stats['global']['requests'] = [
@@ -212,11 +281,25 @@ class AIAnalysisService {
             }
         }
 
-        $stmt = $this->pdo->query("
+        $absFilter = "role = 'WORKER' AND status = 'ACTIVE' AND mandatory_entry_time IS NOT NULL";
+        $absParams = [];
+        if ($this->isManager) {
+            if ($this->centerId !== null) {
+                $absFilter .= " AND center_id = ?";
+                $absParams[] = $this->centerId;
+            }
+            if ($this->areaId !== null) {
+                $absFilter .= " AND area_id = ?";
+                $absParams[] = $this->areaId;
+            }
+        }
+
+        $stmt = $this->pdo->prepare("
             SELECT id, name, mandatory_entry_time 
             FROM users 
-            WHERE role = 'WORKER' AND status = 'ACTIVE' AND mandatory_entry_time IS NOT NULL
+            WHERE $absFilter
         ");
+        $stmt->execute($absParams);
         $workersWithMandatory = $stmt->fetchAll();
 
         $absencesCount = 0;

@@ -190,10 +190,23 @@ switch ($action) {
 
     case 'stats':
         // Contar solicitudes según rol
-        if ($_SESSION['role'] === 'ADMIN' || $_SESSION['role'] === 'MANAGER' || $_SESSION['role'] === 'SUPER_MANAGER') {
+        if ($_SESSION['role'] === 'SUPER_MANAGER' || $_SESSION['role'] === 'ADMIN') {
             // Para jefes: Solicitudes PENDIENTES totales por revisar
             $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM requests WHERE status = 'PENDING'");
             $stmt->execute();
+        } else if ($_SESSION['role'] === 'MANAGER') {
+            // Para managers: Solicitudes PENDIENTES de sus trabajadores asignados
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id FROM users WHERE id = ?");
+            $stmtMe->execute([$userId]);
+            $me = $stmtMe->fetch();
+
+            $query = "SELECT COUNT(*) as count FROM requests r JOIN users u ON r.user_id = u.id WHERE u.role = 'WORKER' AND r.status = 'PENDING'";
+            $params = [];
+            if ($me['center_id']) { $query .= " AND u.center_id = ?"; $params[] = $me['center_id']; }
+            if ($me['area_id']) { $query .= " AND u.area_id = ?"; $params[] = $me['area_id']; }
+
+            $stmt = $pdo->prepare($query);
+            $stmt->execute($params);
         } else {
             // Para trabajadores: Sus solicitudes totales del mes
             $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM requests WHERE user_id = ? AND MONTH(date) = MONTH(CURRENT_DATE()) AND YEAR(date) = YEAR(CURRENT_DATE())");

@@ -52,6 +52,11 @@ try {
             break;
 
         case 'save_worker':
+            $currentUserId = $_SESSION['user_id'];
+            $stmt = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmt->execute([$currentUserId]);
+            $me = $stmt->fetch();
+
             $id = $input['id'] ?? null;
             $name = cleanInput($input['name'] ?? '');
             $dni = !empty($input['dni']) ? cleanInput($input['dni']) : null;
@@ -67,8 +72,33 @@ try {
             }
 
             $role = $input['role'] ?? 'WORKER';
-            $center_id = !empty($input['center_id']) ? $input['center_id'] : null;
-            $area_id = !empty($input['area_id']) ? $input['area_id'] : null;
+            $center_id = !empty($input['center_id']) ? intval($input['center_id']) : null;
+            $area_id = !empty($input['area_id']) ? intval($input['area_id']) : null;
+
+            if ($me['role'] === 'MANAGER') {
+                $role = 'WORKER';
+                if ($me['center_id']) { $center_id = intval($me['center_id']); }
+                if ($me['area_id']) { $area_id = intval($me['area_id']); }
+
+                if ($id) {
+                    $stmt = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+                    $stmt->execute([$id]);
+                    $target = $stmt->fetch();
+                    if (!$target || $target['role'] !== 'WORKER') {
+                        ob_clean();
+                        sendResponse('error', 'No autorizado');
+                    }
+                    if ($me['center_id'] && intval($target['center_id']) !== intval($me['center_id'])) {
+                        ob_clean();
+                        sendResponse('error', 'No autorizado');
+                    }
+                    if ($me['area_id'] && intval($target['area_id']) !== intval($me['area_id'])) {
+                        ob_clean();
+                        sendResponse('error', 'No autorizado');
+                    }
+                }
+            }
+
             $mandatory = (isset($input['mandatory_entry_time']) && $input['mandatory_entry_time'] !== '') ? $input['mandatory_entry_time'] : null;
             $status = $input['status'] ?? 'ACTIVE';
 
@@ -226,7 +256,7 @@ try {
             $incidentsCount = $stmt->fetch()['count'];
 
             // Listado de Incidencias para el Dashboard
-            $stmt = $pdo->prepare("SELECT u.name as worker_name, c.real_time, c.incident_type FROM clocks c JOIN users u ON c.user_id = u.id WHERE c.date = ? AND c.is_incident = 1 $filter ORDER BY c.real_time DESC");
+            $stmt = $pdo->prepare("SELECT c.*, u.name as worker_name, c.real_time, c.incident_type FROM clocks c JOIN users u ON c.user_id = u.id WHERE c.date = ? AND c.is_incident = 1 $filter ORDER BY c.real_time DESC");
             $stmt->execute(array_merge([$today], $params));
             $incidentList = $stmt->fetchAll();
 
@@ -236,52 +266,75 @@ try {
                 FROM users u 
                 JOIN (SELECT user_id, MAX(id) as last_id FROM clocks WHERE date = ? GROUP BY user_id) as last_clocks ON u.id = last_clocks.user_id
                 JOIN clocks c ON last_clocks.last_id = c.id
-                WHERE c.type = 'IN'
+                WHERE c.type = 'IN' $filter
             ");
-            $stmt->execute([$today]);
+            $stmt->execute(array_merge([$today], $params));
             $activeNow = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             // 2. Trabajadores ausentes/tarde (Tienen hora obligatoria < ahora - 15min y no han fichado IN hoy)
             $currentTime = date('H:i:s');
             $stmt = $pdo->prepare("
-                SELECT name, mandatory_entry_time, avatar 
-                FROM users 
-                WHERE status = 'ACTIVE' 
-                AND role = 'WORKER'
-                AND mandatory_entry_time IS NOT NULL 
-                AND mandatory_entry_time < ADDTIME(?, '-00:15:00')
-                AND id NOT IN (SELECT user_id FROM clocks WHERE date = ? AND type = 'IN')
-                AND id NOT IN (SELECT user_id FROM absences WHERE ? BETWEEN start_date AND end_date AND status = 'APPROVED')
+                SELECT u.name, u.mandatory_entry_time, u.avatar 
+                FROM users u
+                WHERE u.status = 'ACTIVE' 
+                AND u.role = 'WORKER'
+                AND u.mandatory_entry_time IS NOT NULL 
+                AND u.mandatory_entry_time < ADDTIME(?, '-00:15:00')
+                AND u.id NOT IN (SELECT user_id FROM clocks WHERE date = ? AND type = 'IN')
+                AND u.id NOT IN (SELECT user_id FROM absences WHERE ? BETWEEN start_date AND end_date AND status = 'APPROVED')
+                $filter
             ");
-            $stmt->execute([$currentTime, $today, $today]);
+            $stmt->execute(array_merge([$currentTime, $today, $today], $params));
             $missingWorkers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // 3. Conteo de Incidencias ya registradas hoy
-            $stmt = $pdo->prepare("
-                SELECT c.*, u.name as worker_name 
-                FROM clocks c 
-                JOIN users u ON c.user_id = u.id 
-                WHERE c.date = ? AND c.is_incident = 1
-            ");
-            $stmt->execute([$today]);
-            $incidentList = $stmt->fetchAll();
-
             // 4. Solicitudes de Fichaje, Claves y Ausencias
-            $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM requests WHERE status = 'PENDING'");
-            $stmt->execute();
+            $reqFilter = ""; $reqParams = [];
+            if ($me['role'] === 'MANAGER') {
+                $reqFilter = " JOIN users u ON r.user_id = u.id WHERE u.role = 'WORKER'";
+                if ($me['center_id']) { $reqFilter .= " AND u.center_id = ?"; $reqParams[] = $me['center_id']; }
+                if ($me['area_id']) { $reqFilter .= " AND u.area_id = ?"; $reqParams[] = $me['area_id']; }
+                $reqFilter .= " AND r.status = 'PENDING'";
+            } else {
+                $reqFilter = " WHERE r.status = 'PENDING'";
+            }
+            $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM requests r $reqFilter");
+            $stmt->execute($reqParams);
             $pendingRequests = $stmt->fetch()['count'];
 
-            $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM password_requests WHERE status = 'PENDING'");
-            $stmt->execute();
+            $prFilter = ""; $prParams = [];
+            if ($me['role'] === 'MANAGER') {
+                $prFilter = " JOIN users u ON pr.worker_name = u.name OR pr.worker_name = u.username WHERE u.role = 'WORKER'";
+                if ($me['center_id']) { $prFilter .= " AND u.center_id = ?"; $prParams[] = $me['center_id']; }
+                if ($me['area_id']) { $prFilter .= " AND u.area_id = ?"; $prParams[] = $me['area_id']; }
+                $prFilter .= " AND pr.status = 'PENDING'";
+            } else {
+                $prFilter = " WHERE pr.status = 'PENDING'";
+            }
+            $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM password_requests pr $prFilter");
+            $stmt->execute($prParams);
             $passwordRequests = $stmt->fetch()['count'];
 
-            $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM absences WHERE status = 'PENDING'");
-            $stmt->execute();
+            $absFilter = ""; $absParams = [];
+            if ($me['role'] === 'MANAGER') {
+                $absFilter = " JOIN users u ON a.user_id = u.id WHERE u.role = 'WORKER'";
+                if ($me['center_id']) { $absFilter .= " AND u.center_id = ?"; $absParams[] = $me['center_id']; }
+                if ($me['area_id']) { $absFilter .= " AND u.area_id = ?"; $absParams[] = $me['area_id']; }
+                $absFilter .= " AND a.status = 'PENDING'";
+            } else {
+                $absFilter = " WHERE a.status = 'PENDING'";
+            }
+            $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM absences a $absFilter");
+            $stmt->execute($absParams);
             $pendingAbsences = $stmt->fetch()['count'];
 
             // 5. Total de personas que han fichado hoy en algún momento (En Jornada)
-            $stmt = $pdo->prepare("SELECT COUNT(DISTINCT user_id) as count FROM clocks WHERE date = ?");
-            $stmt->execute([$today]);
+            $stmt = $pdo->prepare("
+                SELECT COUNT(DISTINCT c.user_id) as count 
+                FROM clocks c
+                JOIN users u ON c.user_id = u.id
+                WHERE c.date = ? $filter
+            ");
+            $stmt->execute(array_merge([$today], $params));
             $totalTodayCount = $stmt->fetch()['count'];
 
             ob_clean();
@@ -299,6 +352,11 @@ try {
             break;
 
         case 'get_all_clocks':
+            $currentUserId = $_SESSION['user_id'];
+            $stmt = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmt->execute([$currentUserId]);
+            $me = $stmt->fetch();
+
             $startDate = $_GET['start_date'] ?? null;
             $endDate = $_GET['end_date'] ?? null;
             $workerId = $_GET['user_id'] ?? null;
@@ -309,6 +367,12 @@ try {
                       LEFT JOIN shifts s ON c.shift_id = s.id 
                       WHERE 1=1";
             $params = [];
+
+            if ($me['role'] === 'MANAGER') {
+                $query .= " AND u.role = 'WORKER'";
+                if ($me['center_id']) { $query .= " AND u.center_id = " . intval($me['center_id']); }
+                if ($me['area_id']) { $query .= " AND u.area_id = " . intval($me['area_id']); }
+            }
             
             if (!empty($startDate)) {
                 $query .= " AND c.date >= ?";
@@ -370,9 +434,18 @@ try {
             }
             
             $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+
             $pdo->beginTransaction();
             try {
-                $stmt = $pdo->prepare("SELECT user_id, start_date, end_date, type FROM absences WHERE id = ?");
+                $stmt = $pdo->prepare("
+                    SELECT a.user_id, a.start_date, a.end_date, a.type, u.center_id, u.area_id, u.role 
+                    FROM absences a 
+                    JOIN users u ON a.user_id = u.id 
+                    WHERE a.id = ?
+                ");
                 $stmt->execute([$id]);
                 $absence = $stmt->fetch();
                 
@@ -380,6 +453,18 @@ try {
                     sendResponse('error', 'Solicitud no encontrada');
                     $pdo->rollBack();
                     break;
+                }
+
+                if ($me['role'] === 'MANAGER') {
+                    if ($absence['role'] !== 'WORKER') {
+                        throw new Exception('No autorizado.');
+                    }
+                    if ($me['center_id'] && intval($absence['center_id']) !== intval($me['center_id'])) {
+                        throw new Exception('No autorizado.');
+                    }
+                    if ($me['area_id'] && intval($absence['area_id']) !== intval($me['area_id'])) {
+                        throw new Exception('No autorizado.');
+                    }
                 }
                 
                 $stmt = $pdo->prepare("UPDATE absences SET status = ?, processed_by = ?, processed_at = NOW() WHERE id = ?");
@@ -404,6 +489,11 @@ try {
             break;
 
         case 'get_all_incidents':
+            $currentUserId = $_SESSION['user_id'];
+            $stmt = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmt->execute([$currentUserId]);
+            $me = $stmt->fetch();
+
             $date = $_GET['date'] ?? null;
             $workerId = $_GET['user_id'] ?? null;
             $query = "SELECT c.*, u.name as worker_name, u.mandatory_entry_time 
@@ -411,6 +501,13 @@ try {
                       JOIN users u ON c.user_id = u.id 
                       WHERE c.is_incident = 1";
             $params = [];
+
+            if ($me['role'] === 'MANAGER') {
+                $query .= " AND u.role = 'WORKER'";
+                if ($me['center_id']) { $query .= " AND u.center_id = " . intval($me['center_id']); }
+                if ($me['area_id']) { $query .= " AND u.area_id = " . intval($me['area_id']); }
+            }
+
             if ($date) { $query .= " AND c.date = ?"; $params[] = $date; }
             if ($workerId) { $query .= " AND c.user_id = ?"; $params[] = $workerId; }
             
@@ -459,6 +556,11 @@ try {
             break;
 
         case 'get_report_data':
+            $currentUserId = $_SESSION['user_id'];
+            $stmt = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmt->execute([$currentUserId]);
+            $me = $stmt->fetch();
+
             $workerId = $_GET['user_id'] ?? null;
             $month = $_GET['month'] ?? date('m');
             $year = $_GET['year'] ?? date('Y');
@@ -466,9 +568,21 @@ try {
             if (!$workerId) throw new Exception('Debes seleccionar un trabajador');
 
             // Datos del trabajador
-            $stmt = $pdo->prepare("SELECT name, dni, center_id, area_id FROM users WHERE id = ?");
+            $stmt = $pdo->prepare("SELECT name, dni, center_id, area_id, role FROM users WHERE id = ?");
             $stmt->execute([$workerId]);
             $worker = $stmt->fetch();
+
+            if ($me['role'] === 'MANAGER') {
+                if (!$worker || $worker['role'] !== 'WORKER') {
+                    throw new Exception('No autorizado para ver este trabajador.');
+                }
+                if ($me['center_id'] && intval($worker['center_id']) !== intval($me['center_id'])) {
+                    throw new Exception('No autorizado para ver este trabajador.');
+                }
+                if ($me['area_id'] && intval($worker['area_id']) !== intval($me['area_id'])) {
+                    throw new Exception('No autorizado para ver este trabajador.');
+                }
+            }
 
             // Fichajes del mes
             $stmt = $pdo->prepare("
@@ -499,6 +613,37 @@ try {
             $id = $input['id'];
             $status = $input['status']; // JUSTIFIED, UNJUSTIFIED
             $comment = cleanInput($input['comment'] ?? '');
+
+            $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+
+            $stmt = $pdo->prepare("
+                SELECT c.user_id, u.center_id, u.area_id, u.role
+                FROM clocks c
+                JOIN users u ON c.user_id = u.id
+                WHERE c.id = ?
+            ");
+            $stmt->execute([$id]);
+            $clockRec = $stmt->fetch();
+
+            if (!$clockRec) {
+                sendResponse('error', 'Fichaje no encontrado');
+                break;
+            }
+
+            if ($me['role'] === 'MANAGER') {
+                if ($clockRec['role'] !== 'WORKER') {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['center_id'] && intval($clockRec['center_id']) !== intval($me['center_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['area_id'] && intval($clockRec['area_id']) !== intval($me['area_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+            }
             
             $stmt = $pdo->prepare("UPDATE clocks SET incident_status = ?, incident_comment = ? WHERE id = ?");
             $stmt->execute([$status, $comment, $id]);
@@ -513,6 +658,38 @@ try {
             $real_time = $input['real_time'];
             $registered_time = $input['registered_time'];
             $reason = cleanInput($input['reason'] ?? '');
+
+            $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+
+            $stmt = $pdo->prepare("
+                SELECT c.user_id, u.center_id, u.area_id, u.role
+                FROM clocks c
+                JOIN users u ON c.user_id = u.id
+                WHERE c.id = ?
+            ");
+            $stmt->execute([$id]);
+            $clockRec = $stmt->fetch();
+
+            if (!$clockRec) {
+                sendResponse('error', 'Fichaje no encontrado');
+                break;
+            }
+
+            if ($me['role'] === 'MANAGER') {
+                if ($clockRec['role'] !== 'WORKER') {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['center_id'] && intval($clockRec['center_id']) !== intval($me['center_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['area_id'] && intval($clockRec['area_id']) !== intval($me['area_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+            }
+
             $stmt = $pdo->prepare("UPDATE clocks SET real_time = ?, registered_time = ?, modification_reason = ?, approved_by = ?, approved_at = NOW(), status = 'VALIDATED' WHERE id = ?");
             $stmt->execute([$real_time, $registered_time, $reason, $_SESSION['user_id'], $id]);
             logAction($pdo, $_SESSION['user_id'], "Editó fichaje ID: $id");
@@ -527,6 +704,7 @@ try {
             break;
 
         case 'save_center':
+            if ($_SESSION['role'] !== 'SUPER_MANAGER') sendResponse('error', 'No autorizado');
             $id = $input['id'] ?? null;
             $name = cleanInput($input['name'] ?? '');
             $latitude = (isset($input['latitude']) && $input['latitude'] !== '') ? floatval($input['latitude']) : null;
@@ -550,6 +728,7 @@ try {
             break;
 
         case 'save_area':
+            if ($_SESSION['role'] !== 'SUPER_MANAGER') sendResponse('error', 'No autorizado');
             $id = $input['id'] ?? null; $name = cleanInput($input['name']);
             if ($id) { $stmt = $pdo->prepare("UPDATE areas SET name = ? WHERE id = ?"); $stmt->execute([$name, $id]); }
             else { $stmt = $pdo->prepare("INSERT INTO areas (name) VALUES (?)"); $stmt->execute([$name]); }
@@ -595,10 +774,32 @@ try {
             $requestId = $input['id']; $action = $input['decision']; $comment = cleanInput($input['comment'] ?? '');
             $date = $input['date'] ?? null; $start_time = $input['start_time'] ?? null; $end_time = $input['end_time'] ?? null; $type = $input['type'] ?? null;
             
-            $stmt = $pdo->prepare("SELECT * FROM requests WHERE id = ?"); 
+            $stmt = $pdo->prepare("
+                SELECT r.*, u.center_id, u.area_id, u.role 
+                FROM requests r
+                JOIN users u ON r.user_id = u.id
+                WHERE r.id = ?
+            "); 
             $stmt->execute([$requestId]);
             $req = $stmt->fetch();
             if (!$req) throw new Exception('Solicitud no encontrada');
+
+            $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+
+            if ($me['role'] === 'MANAGER') {
+                if ($req['role'] !== 'WORKER') {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['center_id'] && intval($req['center_id']) !== intval($me['center_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['area_id'] && intval($req['area_id']) !== intval($me['area_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+            }
             
             $pdo->beginTransaction();
             try {
@@ -643,10 +844,32 @@ try {
         case 'revert_request':
             $requestId = $input['id'];
             
-            $stmt = $pdo->prepare("SELECT * FROM requests WHERE id = ?");
+            $stmt = $pdo->prepare("
+                SELECT r.*, u.center_id, u.area_id, u.role
+                FROM requests r
+                JOIN users u ON r.user_id = u.id
+                WHERE r.id = ?
+            ");
             $stmt->execute([$requestId]);
             $req = $stmt->fetch();
             if (!$req) throw new Exception('Solicitud no encontrada');
+
+            $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+
+            if ($me['role'] === 'MANAGER') {
+                if ($req['role'] !== 'WORKER') {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['center_id'] && intval($req['center_id']) !== intval($me['center_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['area_id'] && intval($req['area_id']) !== intval($me['area_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+            }
             
             if ($req['status'] === 'PENDING') {
                 throw new Exception('La solicitud ya está pendiente');
@@ -713,6 +936,7 @@ try {
             break;
 
         case 'save_shift':
+            if ($_SESSION['role'] !== 'SUPER_MANAGER') sendResponse('error', 'No autorizado');
             $id = $input['id'] ?? null;
             $name = cleanInput($input['name']);
             $start = $input['start_time'];
@@ -730,6 +954,7 @@ try {
             break;
 
         case 'delete_shift':
+            if ($_SESSION['role'] !== 'SUPER_MANAGER') sendResponse('error', 'No autorizado');
             $id = $input['id'];
             $stmt = $pdo->prepare("DELETE FROM shifts WHERE id = ?");
             $stmt->execute([$id]);
@@ -737,12 +962,59 @@ try {
             break;
 
         case 'get_password_requests':
-            $stmt = $pdo->query("SELECT * FROM password_requests WHERE status = 'PENDING' ORDER BY created_at DESC");
+            $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+
+            $query = "SELECT pr.* FROM password_requests pr";
+            $params = [];
+
+            if ($me['role'] === 'MANAGER') {
+                $query .= " JOIN users u ON pr.worker_name = u.name OR pr.worker_name = u.username WHERE u.role = 'WORKER'";
+                if ($me['center_id']) { $query .= " AND u.center_id = ?"; $params[] = $me['center_id']; }
+                if ($me['area_id']) { $query .= " AND u.area_id = ?"; $params[] = $me['area_id']; }
+                $query .= " AND pr.status = 'PENDING'";
+            } else {
+                $query .= " WHERE pr.status = 'PENDING'";
+            }
+
+            $stmt = $pdo->prepare($query . " ORDER BY pr.created_at DESC");
+            $stmt->execute($params);
             ob_clean(); sendResponse('success', 'Password requests', $stmt->fetchAll());
             break;
 
         case 'delete_password_request':
             $id = $input['id'];
+            
+            $stmt = $pdo->prepare("SELECT * FROM password_requests WHERE id = ?");
+            $stmt->execute([$id]);
+            $req = $stmt->fetch();
+            if (!$req) {
+                sendResponse('error', 'Solicitud no encontrada');
+                break;
+            }
+
+            $currentUserId = $_SESSION['user_id'];
+            $stmtMe = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmtMe->execute([$currentUserId]);
+            $me = $stmtMe->fetch();
+            
+            if ($me['role'] === 'MANAGER') {
+                $stmtWorker = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE name = ? OR username = ?");
+                $stmtWorker->execute([$req['worker_name'], $req['worker_name']]);
+                $target = $stmtWorker->fetch();
+                if (!$target || $target['role'] !== 'WORKER') {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['center_id'] && intval($target['center_id']) !== intval($me['center_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+                if ($me['area_id'] && intval($target['area_id']) !== intval($me['area_id'])) {
+                    throw new Exception('No autorizado.');
+                }
+            }
+
             $stmt = $pdo->prepare("DELETE FROM password_requests WHERE id = ?");
             $stmt->execute([$id]);
             ob_clean(); sendResponse('success', 'Solicitud eliminada');

@@ -47,11 +47,33 @@ try {
                 // Notificar a administradores
                 $workerName = $_SESSION['name'] ?? 'Un trabajador';
                 $msg = "Nueva solicitud de fichaje de: $workerName";
-                $admins = $pdo->query("SELECT id FROM users WHERE role IN ('SUPER_MANAGER', 'MANAGER') AND status = 'ACTIVE'")->fetchAll();
                 
+                $stmtWorker = $pdo->prepare("SELECT center_id, area_id FROM users WHERE id = ?");
+                $stmtWorker->execute([$userId]);
+                $workerInfo = $stmtWorker->fetch();
+
+                $admins = $pdo->query("SELECT id, role, center_id, area_id FROM users WHERE role IN ('SUPER_MANAGER', 'MANAGER') AND status = 'ACTIVE'")->fetchAll();
                 foreach ($admins as $admin) {
-                    $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, action_page) VALUES (?, ?, 'WARNING', 'admin_requests')");
-                    $notif->execute([$admin['id'], $msg]);
+                    $shouldNotify = false;
+                    if ($admin['role'] === 'SUPER_MANAGER') {
+                        $shouldNotify = true;
+                    } else if ($admin['role'] === 'MANAGER') {
+                        $match = true;
+                        if ($admin['center_id'] && intval($admin['center_id']) !== intval($workerInfo['center_id'])) {
+                            $match = false;
+                        }
+                        if ($admin['area_id'] && intval($admin['area_id']) !== intval($workerInfo['area_id'])) {
+                            $match = false;
+                        }
+                        if ($match) {
+                            $shouldNotify = true;
+                        }
+                    }
+                    
+                    if ($shouldNotify) {
+                        $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, action_page) VALUES (?, ?, 'WARNING', 'admin_requests')");
+                        $notif->execute([$admin['id'], $msg]);
+                    }
                 }
 
                 $pdo->commit();
@@ -199,10 +221,32 @@ try {
                 $typeLabel = $type === 'VACATION' ? 'Vacaciones' : ($type === 'SICK_LEAVE' ? 'Baja Médica' : 'Días Personales');
                 $msg = "Nueva solicitud de $typeLabel de: $workerName ($startDate al $endDate)";
                 
-                $admins = $pdo->query("SELECT id FROM users WHERE role IN ('SUPER_MANAGER', 'MANAGER') AND status = 'ACTIVE'")->fetchAll();
+                $stmtWorker = $pdo->prepare("SELECT center_id, area_id FROM users WHERE id = ?");
+                $stmtWorker->execute([$userId]);
+                $workerInfo = $stmtWorker->fetch();
+
+                $admins = $pdo->query("SELECT id, role, center_id, area_id FROM users WHERE role IN ('SUPER_MANAGER', 'MANAGER') AND status = 'ACTIVE'")->fetchAll();
                 foreach ($admins as $admin) {
-                    $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, action_page) VALUES (?, ?, 'WARNING', 'admin_absences')");
-                    $notif->execute([$admin['id'], $msg]);
+                    $shouldNotify = false;
+                    if ($admin['role'] === 'SUPER_MANAGER') {
+                        $shouldNotify = true;
+                    } else if ($admin['role'] === 'MANAGER') {
+                        $match = true;
+                        if ($admin['center_id'] && intval($admin['center_id']) !== intval($workerInfo['center_id'])) {
+                            $match = false;
+                        }
+                        if ($admin['area_id'] && intval($admin['area_id']) !== intval($workerInfo['area_id'])) {
+                            $match = false;
+                        }
+                        if ($match) {
+                            $shouldNotify = true;
+                        }
+                    }
+                    
+                    if ($shouldNotify) {
+                        $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, action_page) VALUES (?, ?, 'WARNING', 'admin_absences')");
+                        $notif->execute([$admin['id'], $msg]);
+                    }
                 }
 
                 $pdo->commit();
@@ -229,6 +273,30 @@ try {
             if ($targetUserId !== $userId && $_SESSION['role'] === 'WORKER') {
                 echo json_encode(['status' => 'error', 'message' => 'No autorizado para ver firmas ajenas']);
                 exit;
+            }
+
+            // Si es un manager, solo puede ver firmas de sus trabajadores
+            if ($_SESSION['role'] === 'MANAGER') {
+                $stmtMe = $pdo->prepare("SELECT center_id, area_id FROM users WHERE id = ?");
+                $stmtMe->execute([$userId]);
+                $me = $stmtMe->fetch();
+
+                $stmtTarget = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+                $stmtTarget->execute([$targetUserId]);
+                $targetWorker = $stmtTarget->fetch();
+
+                if (!$targetWorker || $targetWorker['role'] !== 'WORKER') {
+                    echo json_encode(['status' => 'error', 'message' => 'No autorizado']);
+                    exit;
+                }
+                if ($me['center_id'] && intval($targetWorker['center_id']) !== intval($me['center_id'])) {
+                    echo json_encode(['status' => 'error', 'message' => 'No autorizado']);
+                    exit;
+                }
+                if ($me['area_id'] && intval($targetWorker['area_id']) !== intval($me['area_id'])) {
+                    echo json_encode(['status' => 'error', 'message' => 'No autorizado']);
+                    exit;
+                }
             }
 
             $stmt = $pdo->prepare("SELECT signature_data, signed_at FROM monthly_signatures WHERE user_id = ? AND year = ? AND month = ?");

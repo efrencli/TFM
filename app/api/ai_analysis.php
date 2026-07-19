@@ -106,7 +106,18 @@ try {
             }
 
             // 5. Ejecutar análisis e IA
-            $service = new AIAnalysisService($pdo, $provider);
+            $currentUserId = $_SESSION['user_id'];
+            $stmt = $pdo->prepare("SELECT center_id, area_id, role FROM users WHERE id = ?");
+            $stmt->execute([$currentUserId]);
+            $me = $stmt->fetch();
+
+            $service = new AIAnalysisService(
+                $pdo, 
+                $provider, 
+                $me['role'] === 'MANAGER', 
+                $me['center_id'] ? intval($me['center_id']) : null, 
+                $me['area_id'] ? intval($me['area_id']) : null
+            );
             $report = $service->generateReport($startDate, $endDate);
 
             // Agregar el nombre del proveedor para feedback visual en el cliente
