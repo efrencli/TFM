@@ -1242,10 +1242,10 @@ const App = {
 
     async loadWorkerIncidents(startDate = null, endDate = null) {
         const list = document.getElementById('history-list');
-        if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
-            list.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-light)">Como Administrador/Gestor, no dispones de incidencias de fichaje personales.<br><br>Accede al <strong><a href="#" onclick="App.navigate('admin_incidents'); return false;" style="color:var(--accent-blue); text-decoration:underline; font-weight: 700;">Panel de Incidencias</a></strong> para ver las incidencias de los trabajadores.</p>`;
-            return;
-        }
+        // if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
+        //     list.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-light)">Como Administrador/Gestor, no dispones de incidencias de fichaje personales.<br><br>Accede al <strong><a href="#" onclick="App.navigate('admin_incidents'); return false;" style="color:var(--accent-blue); text-decoration:underline; font-weight: 700;">Panel de Incidencias</a></strong> para ver las incidencias de los trabajadores.</p>`;
+        //     return;
+        // }
 
         const params = { action: 'incidents_history' };
         if (startDate) params.start_date = startDate;
@@ -1283,10 +1283,10 @@ const App = {
 
     async loadHistory(startDate = null, endDate = null) {
         const list = document.getElementById('history-list');
-        if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
-            list.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-light)">Como Administrador/Gestor, no dispones de registros de fichaje personales.<br><br>Accede al <strong><a href="#" onclick="App.navigate('admin_clocks'); return false;" style="color:var(--accent-blue); text-decoration:underline; font-weight: 700;">Panel de Fichajes</a></strong> para ver el historial de los trabajadores.</p>`;
-            return;
-        }
+        // if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
+        //     list.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-light)">Como Administrador/Gestor, no dispones de registros de fichaje personales.<br><br>Accede al <strong><a href="#" onclick="App.navigate('admin_clocks'); return false;" style="color:var(--accent-blue); text-decoration:underline; font-weight: 700;">Panel de Fichajes</a></strong> para ver el historial de los trabajadores.</p>`;
+        //     return;
+        // }
 
         const res = await API.getHistory(startDate, endDate);
         if (res.status === 'success' && res.data.length > 0) {
