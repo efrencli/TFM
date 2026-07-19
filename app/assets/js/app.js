@@ -476,11 +476,6 @@ const App = {
     },
 
     async renderHome() {
-        // Redirigir admins al panel (no deben usar la pantalla de trabajador)
-        if (this.user && (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER')) {
-            return this.navigate('admin');
-        }
-
         const app = document.getElementById('app');
         const name = this.user.name.split(' ')[0];
         const todayStr = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
