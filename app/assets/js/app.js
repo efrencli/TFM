@@ -3965,34 +3965,36 @@ const App = {
 
         document.getElementById('app').innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
-                <button onclick="App.navigate('admin')" style="background:none; border:none; cursor:pointer">
+                <button onclick="App.navigate('admin')" style="background:none; border:none; cursor:pointer; color:var(--text-main)">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                 </button>
                 <h3>Registro de Actividad</h3>
             </div>
 
-            <div class="card" style="margin-bottom:20px; padding:15px; background: white; border: none; box-shadow: var(--shadow);">
+            <div class="card" style="margin-bottom:20px; padding:15px;">
                 <div style="display:grid; grid-template-columns: 1fr; gap:10px;">
                     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                         <div class="form-group" style="margin:0">
                             <label style="font-size:0.65rem; color:var(--text-light); font-weight:700;">DESDE</label>
-                            <input type="date" id="filter-log-start" onchange="App.loadAdminLogs()" style="width:100%; padding:8px; border-radius:8px; border:1px solid #eee; font-size:0.8rem;">
+                            <input type="date" id="filter-log-start" onchange="App.loadAdminLogs()"
+                                style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); font-size:0.8rem; background:var(--input-bg); color:var(--text-main);">
                         </div>
                         <div class="form-group" style="margin:0">
                             <label style="font-size:0.65rem; color:var(--text-light); font-weight:700;">HASTA</label>
-                            <input type="date" id="filter-log-end" onchange="App.loadAdminLogs()" style="width:100%; padding:8px; border-radius:8px; border:1px solid #eee; font-size:0.8rem;">
+                            <input type="date" id="filter-log-end" onchange="App.loadAdminLogs()"
+                                style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); font-size:0.8rem; background:var(--input-bg); color:var(--text-main);">
                         </div>
                     </div>
                     <div class="form-group" style="margin:0">
-                        <select id="filter-log-worker" onchange="App.loadAdminLogs()" 
-                                style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #eee; font-size: 0.85rem;">
+                        <select id="filter-log-worker" onchange="App.loadAdminLogs()"
+                                style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); font-size:0.85rem; background:var(--input-bg); color:var(--text-main);">
                             <option value="">Todos los usuarios</option>
                             ${workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}
                         </select>
                     </div>
                     <div class="form-group" style="margin:0">
-                        <input type="text" id="filter-log-search" oninput="App.loadAdminLogs()" placeholder="Buscar por acción..." 
-                               style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #eee; font-size: 0.85rem;">
+                        <input type="text" id="filter-log-search" oninput="App.loadAdminLogs()" placeholder="Buscar por acción..."
+                            style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); font-size:0.85rem; background:var(--input-bg); color:var(--text-main);">
                     </div>
                 </div>
             </div>
@@ -4018,8 +4020,8 @@ const App = {
         });
         if (res.status === 'success') {
             document.getElementById('logs-list').innerHTML = res.data.map(log => `
-                <div style="display:flex; gap:12px; padding:12px; background:white; border-radius:12px; border-left:4px solid ${log.action.includes('error') ? 'var(--danger)' : 'var(--primary)'}; box-shadow:0 2px 5px rgba(0,0,0,0.03);">
-                    <div style="min-width:35px; height:35px; border-radius:50%; background:#f8fafc; display:flex; align-items:center; justify-content:center; color:var(--text-light);">
+                <div style="display:flex; gap:12px; padding:12px; background:var(--card-bg); border-radius:12px; border-left:4px solid ${log.action.includes('error') ? 'var(--danger)' : 'var(--primary)'}; box-shadow:var(--shadow);">
+                    <div style="min-width:35px; height:35px; border-radius:50%; background:var(--input-bg); display:flex; align-items:center; justify-content:center; color:var(--text-light);">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                     </div>
                     <div>

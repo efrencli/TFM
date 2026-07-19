@@ -787,7 +787,6 @@ tr:last-child td {
     }
 
     /* Ocultar opciones personales de trabajador para administradores en escritorio */
-    body.is-admin .nav-item[data-page="home"],
     body.is-admin .nav-item[data-page="requests"],
     body.is-admin .nav-item[data-page="absences"],
     body.is-admin .nav-item[data-page="history"] {
