@@ -1205,10 +1205,10 @@ const App = {
 
     async loadWorkerRequests(startDate = null, endDate = null) {
         const list = document.getElementById('history-list');
-        if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
-            list.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-light)">Como Administrador/Gestor, no dispones de solicitudes de fichaje personales.<br><br>Accede al <strong><a href="#" onclick="App.navigate('admin_requests'); return false;" style="color:var(--accent-blue); text-decoration:underline; font-weight: 700;">Panel de Peticiones</a></strong> para ver las solicitudes de los trabajadores.</p>`;
-            return;
-        }
+        // if (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') {
+        //     list.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-light)">Como Administrador/Gestor, no dispones de solicitudes de fichaje personales.<br><br>Accede al <strong><a href="#" onclick="App.navigate('admin_requests'); return false;" style="color:var(--accent-blue); text-decoration:underline; font-weight: 700;">Panel de Peticiones</a></strong> para ver las solicitudes de los trabajadores.</p>`;
+        //     return;
+        // }
 
         const params = { action: 'requests_history' };
         if (startDate) params.start_date = startDate;
