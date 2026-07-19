@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ch-v21';
+const CACHE_NAME = 'ch-v22';
 const ASSETS = [
     'index.php',
     'assets/css/style.css',
