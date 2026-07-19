@@ -398,8 +398,7 @@ const App = {
                     body.is-admin .admin-only-desktop { display: flex; }
                     body.is-super-admin .super-admin-only-desktop { display: flex; }
                     body.is-admin .nav-item[data-page="requests"],
-                    body.is-admin .nav-item[data-page="absences"],
-                    body.is-admin .nav-item[data-page="history"] { display: none !important; }
+                    body.is-admin .nav-item[data-page="absences"] { display: none !important; }
                     .mobile-only-admin-grid { display: none !important; }
                 }
             `;
