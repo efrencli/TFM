@@ -44,7 +44,7 @@ const App = {
 
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
-        
+
         let iconHtml = '';
         if (type === 'success') {
             iconHtml = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -129,7 +129,7 @@ const App = {
 
             modal.querySelector('#confirm-ok').addEventListener('click', () => closeConfirm(true));
             modal.querySelector('#confirm-cancel').addEventListener('click', () => closeConfirm(false));
-            
+
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeConfirm(false);
             });
@@ -150,7 +150,7 @@ const App = {
     toggleTheme() {
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
         const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-        
+
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('ch_theme', newTheme);
         this.updateThemeIcon(newTheme);
@@ -181,10 +181,10 @@ const App = {
             if (unreadCount > 0 && ('Notification' in window) && Notification.permission === 'granted') {
                 const lastNotifId = parseInt(localStorage.getItem('ch_last_notif_id') || '0');
                 const maxId = Math.max(...unread.map(n => parseInt(n.id)));
-                
+
                 if (maxId > lastNotifId) {
                     const latest = unread.find(n => parseInt(n.id) === maxId);
-                    
+
                     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
                         navigator.serviceWorker.ready.then(registration => {
                             registration.showNotification('Control de Horas | Trasiego', {
@@ -252,7 +252,7 @@ const App = {
     },
 
     getNotifColor(type) {
-        switch(type) {
+        switch (type) {
             case 'SUCCESS': return 'var(--accent)';
             case 'DANGER': return 'var(--danger)';
             case 'WARNING': return 'var(--warning)';
@@ -335,7 +335,7 @@ const App = {
                 this.user = JSON.parse(cachedUser);
                 this.csrfToken = sessionStorage.getItem('ch_csrf_token');
                 this.showApp();
-                
+
                 // Verificar en segundo plano con el servidor
                 API.checkSession(localStorage.getItem('ch_token')).then(res => {
                     if (res.status === 'success') {
@@ -381,7 +381,7 @@ const App = {
         document.getElementById('global-logout-btn').style.display = 'block';
         document.getElementById('notifications-btn').style.display = 'block';
         this.checkNotifications();
-        
+
         const isAdmin = this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER';
         document.body.classList.toggle('is-admin', isAdmin);
         const isSuperAdmin = this.user.role === 'SUPER_MANAGER';
@@ -439,7 +439,9 @@ const App = {
             this.checkNotifications();
         }, 60000);
 
-        this.navigate('home');
+        //this.navigate('home');
+        const startPage = (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER') ? 'admin' : 'home';
+        this.navigate(startPage);
     },
 
     navigate(page) {
@@ -448,7 +450,7 @@ const App = {
             nav.classList.toggle('active', nav.getAttribute('data-page') === page);
         });
 
-        switch(page) {
+        switch (page) {
             case 'home': this.renderHome(); break;
             case 'history': this.renderHistory(); break;
             case 'requests': this.renderRequests(); break;
@@ -474,6 +476,11 @@ const App = {
     },
 
     async renderHome() {
+        // Redirigir admins al panel (no deben usar la pantalla de trabajador)
+        if (this.user && (this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER')) {
+            return this.navigate('admin');
+        }
+
         const app = document.getElementById('app');
         const name = this.user.name.split(' ')[0];
         const todayStr = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -603,7 +610,7 @@ const App = {
                     const hEl = document.getElementById('w-stat-hours');
                     const rEl = document.getElementById('w-stat-requests');
                     const iEl = document.getElementById('w-stat-incidents');
-                    
+
                     if (hEl) hEl.textContent = statsRes.data.hours_text;
                     if (rEl) rEl.textContent = statsRes.data.pending_requests;
                     if (iEl) iEl.textContent = statsRes.data.incidents;
@@ -641,12 +648,12 @@ const App = {
             } else {
                 btn.textContent = isInside ? 'Fichar Salida' : 'Fichar Entrada';
             }
-            
+
             // Icono de reproducción/pausa dinámico
             const playIcon = btn.querySelector('.play-icon');
             if (playIcon) {
-                playIcon.innerHTML = isInside 
-                    ? '<rect x="6" y="6" width="12" height="12" rx="2" />' 
+                playIcon.innerHTML = isInside
+                    ? '<rect x="6" y="6" width="12" height="12" rx="2" />'
                     : '<polygon points="8,5 19,12 8,19" />';
             }
         }
@@ -683,8 +690,8 @@ const App = {
         }
 
         if (workerRecentStatus) {
-            workerRecentStatus.textContent = isInside 
-                ? 'Jornada activa en curso' 
+            workerRecentStatus.textContent = isInside
+                ? 'Jornada activa en curso'
                 : (this.status.lastClock ? 'Jornada finalizada' : 'Sin fichajes hoy');
             workerRecentStatus.style.color = isInside ? 'var(--accent)' : 'var(--text-light)';
             workerRecentStatus.style.background = isInside ? 'rgba(0, 230, 118, 0.08)' : 'rgba(255, 255, 255, 0.02)';
@@ -696,7 +703,7 @@ const App = {
             const entryTime = this.status.lastClock.real_time;
             const todayStr = new Date().toISOString().split('T')[0];
             const start = new Date(`${todayStr}T${entryTime}`);
-            
+
             const updateDuration = () => {
                 const diff = (new Date() - start) / 1000;
                 if (diff > 0) {
@@ -706,7 +713,7 @@ const App = {
                     if (workerRecentTime) workerRecentTime.textContent = `${h}h ${m}m`;
                 }
             };
-            
+
             updateDuration();
             if (this.durationInterval) clearInterval(this.durationInterval);
             this.durationInterval = setInterval(updateDuration, 60000);
@@ -735,7 +742,7 @@ const App = {
         const btn = document.getElementById('main-clock-btn');
         const isEntry = !this.status.isInside;
         btn.disabled = true;
-        
+
         const btnText = btn.querySelector('.chrono-btn-text');
         if (btnText) btnText.textContent = '...';
 
@@ -747,10 +754,10 @@ const App = {
         const coords = await this.getCoordinates();
 
         try {
-            const res = isEntry 
-                ? await API.clockIn(coords.latitude, coords.longitude) 
+            const res = isEntry
+                ? await API.clockIn(coords.latitude, coords.longitude)
                 : await API.clockOut('', coords.latitude, coords.longitude);
-                
+
             if (res.status === 'success') {
                 this.refreshStatus();
             } else {
@@ -760,7 +767,7 @@ const App = {
         } catch (err) {
             // ERROR DE RED -> GUARDAR OFFLINE
             this.saveOfflineClock(isEntry ? 'IN' : 'OUT', client_time, client_date, coords.latitude, coords.longitude);
-            
+
             // Actualizar UI localmente para dar feedback inmediato
             this.status.isInside = isEntry;
             if (isEntry) {
@@ -783,13 +790,13 @@ const App = {
         if (queue.length === 0) return;
 
         console.log(`Sincronizando ${queue.length} fichajes offline...`);
-        
+
         for (const item of [...queue]) {
             try {
-                const res = item.type === 'IN' 
+                const res = item.type === 'IN'
                     ? await API.request('clock', 'POST', { action: 'clock_in', client_time: item.client_time, client_date: item.client_date, latitude: item.latitude, longitude: item.longitude })
                     : await API.request('clock', 'POST', { action: 'clock_out', client_time: item.client_time, client_date: item.client_date, latitude: item.latitude, longitude: item.longitude });
-                
+
                 if (res.status === 'success') {
                     const currentQueue = JSON.parse(localStorage.getItem('offline_queue') || '[]');
                     const filtered = currentQueue.filter(q => q.id !== item.id);
@@ -797,7 +804,7 @@ const App = {
                 }
             } catch (err) {
                 console.error('Fallo de red en sincronización, reintentando más tarde.');
-                break; 
+                break;
             }
         }
         this.refreshStatus();
@@ -869,7 +876,7 @@ const App = {
             const user = document.getElementById('username').value;
             const pass = document.getElementById('password').value;
             const remember = document.getElementById('remember').checked;
-            
+
             const res = await API.login(user, pass, remember);
             if (res.status === 'success') {
                 if (res.data.token) {
@@ -970,14 +977,14 @@ const App = {
                             <div class="form-group">
                                 <label style="display:block; margin-bottom:5px; font-size:0.8rem; font-weight:600; color:var(--text-light);">Mes</label>
                                 <select name="month" id="sig-month" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main);">
-                                    ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>${new Date(2023, m-1).toLocaleString('es', {month: 'long'})}</option>`).join('')}
+                                    ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>${new Date(2023, m - 1).toLocaleString('es', { month: 'long' })}</option>`).join('')}
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label style="display:block; margin-bottom:5px; font-size:0.8rem; font-weight:600; color:var(--text-light);">Año</label>
                                 <select name="year" id="sig-year" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main);">
                                     <option value="${currentYear}">${currentYear}</option>
-                                    <option value="${currentYear-1}">${currentYear-1}</option>
+                                    <option value="${currentYear - 1}">${currentYear - 1}</option>
                                 </select>
                             </div>
                         </div>
@@ -1110,7 +1117,7 @@ const App = {
                 statusAlert.style.border = '1px solid rgba(255, 165, 0, 0.2)';
                 statusAlert.style.color = '#ffa502';
                 statusAlert.innerHTML = `⚠️ Ya has firmado este mes el ${new Date(res.data.signed_at).toLocaleDateString('es-ES')}. Si firmas de nuevo, se sobrescribirá la firma anterior.`;
-                
+
                 // Cargar la firma guardada previa en el canvas
                 const img = new Image();
                 img.onload = () => {
@@ -1171,7 +1178,7 @@ const App = {
         this.historyFilters.currentTab = tab;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(`tab-${tab}`).classList.add('active');
-        
+
         const list = document.getElementById('history-list');
         list.innerHTML = 'Cargando...';
 
@@ -1185,20 +1192,20 @@ const App = {
     applyHistoryFilter() {
         const from = document.getElementById('history-filter-from').value;
         const to = document.getElementById('history-filter-to').value;
-        
+
         this.historyFilters.startDate = from;
         this.historyFilters.endDate = to;
-        
+
         this.switchHistoryTab(this.historyFilters.currentTab);
     },
 
     clearHistoryFilter() {
         document.getElementById('history-filter-from').value = '';
         document.getElementById('history-filter-to').value = '';
-        
+
         this.historyFilters.startDate = '';
         this.historyFilters.endDate = '';
-        
+
         this.switchHistoryTab(this.historyFilters.currentTab);
     },
 
@@ -1268,7 +1275,7 @@ const App = {
                             ${badge}
                         </div>
                         <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-                            <span style="color: var(--text-light)">Fichaje: <strong style="color:${color}">${inc.real_time.substring(0,5)}</strong></span>
+                            <span style="color: var(--text-light)">Fichaje: <strong style="color:${color}">${inc.real_time.substring(0, 5)}</strong></span>
                             <span style="color: var(--text-light)">Tipo: <strong>Retraso</strong></span>
                         </div>
                         ${inc.incident_comment ? `<div style="margin-top: 8px; font-size: 0.8rem; padding: 10px; background: #f8fafc; border-radius: 8px; border-left: 3px solid #3498db;"><strong>Manager:</strong> ${inc.incident_comment}</div>` : ''}
@@ -1364,7 +1371,7 @@ const App = {
                 type: document.getElementById('req-type').value,
                 reason: document.getElementById('req-reason').value
             };
-            
+
             try {
                 const res = await API.request('worker', 'POST', data);
                 if (res.status === 'success') {
@@ -1929,7 +1936,7 @@ const App = {
         for (let day = 1; day <= totalDays; day++) {
             const dateStr = `${this.currentCalendarYear}-${String(this.currentCalendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const matchingAbsence = this.myAbsencesData ? this.myAbsencesData.find(a => dateStr >= a.start_date && dateStr <= a.end_date) : null;
-            
+
             let bg = 'rgba(255,255,255,0.02)';
             let color = 'var(--text-main)';
             let border = '1px solid var(--border)';
@@ -2210,13 +2217,13 @@ const App = {
             if (cfg.status === 'success') {
                 document.getElementById('ai-active-provider').textContent = cfg.data.active_provider;
             }
-        } catch(e) {
+        } catch (e) {
             document.getElementById('ai-active-provider').textContent = 'API ERROR';
         }
 
         const periodSelect = document.getElementById('ai-period');
         const customDates = document.getElementById('ai-custom-dates');
-        
+
         periodSelect.addEventListener('change', (e) => {
             customDates.style.display = e.target.value === 'custom' ? 'flex' : 'none';
         });
@@ -2597,7 +2604,7 @@ const App = {
 
             const onDutyEl = document.getElementById('stat-on-duty');
             if (onDutyEl) onDutyEl.textContent = res.data.total_today_count;
-            
+
             const incEl = document.getElementById('stat-incidents');
             if (incEl) incEl.textContent = `${res.data.incidents} Incidencias`;
 
@@ -2646,7 +2653,7 @@ const App = {
                                 <span style="font-weight:700; color:var(--text-main); font-size:0.85rem;">${m.name}</span>
                             </div>
                             <span style="font-size:0.7rem; background:var(--danger); color:white; padding:3px 8px; border-radius:6px; font-weight:700;">
-                                Entrada era: ${m.mandatory_entry_time.substring(0,5)}
+                                Entrada era: ${m.mandatory_entry_time.substring(0, 5)}
                             </span>
                         </div>
                     `).join('');
@@ -2658,7 +2665,7 @@ const App = {
             // Renderizar lista de incidencias si existen
             const incidentSection = document.getElementById('dashboard-incidents-section');
             const incidentList = document.getElementById('dashboard-incidents-list');
-            
+
             if (incidentSection && incidentList) {
                 if (res.data.incidents > 0) {
                     incidentSection.style.display = 'block';
@@ -2668,7 +2675,7 @@ const App = {
                                 <div style="font-weight:700; font-size:0.85rem; color:var(--text-main);">${inc.worker_name}</div>
                                 <div style="font-size:0.7rem; color:var(--text-light); margin-top:2px;">${inc.incident_type === 'LATE' ? 'Retraso en la entrada' : 'Incidencia'}</div>
                             </div>
-                            <div style="font-weight:700; color:var(--danger); font-size:0.85rem;">${inc.real_time.substring(0,5)}</div>
+                            <div style="font-weight:700; color:var(--danger); font-size:0.85rem;">${inc.real_time.substring(0, 5)}</div>
                         </div>
                     `).join('');
                 } else {
@@ -2723,7 +2730,7 @@ const App = {
         const sparklineCanvas = document.getElementById('chart-sparkline-hours');
         if (sparklineCanvas) {
             if (this.charts.sparklineHours) this.charts.sparklineHours.destroy();
-            
+
             const ctx = sparklineCanvas.getContext('2d');
             const gradient = ctx.createLinearGradient(0, 0, 0, 35);
             gradient.addColorStop(0, 'rgba(0, 210, 255, 0.25)');
@@ -2759,7 +2766,7 @@ const App = {
 
             // Calcular estimado de horas de hoy
             const totalHoursEst = parseFloat((stats.total_today_count * 7.5 + stats.active_count * 2.5).toFixed(1));
-            
+
             // Reemplazar el día de hoy en el array de horas semanales realistas
             const dailyHoursData = [38.5, 41.2, 39.8, 44.5, 42.0, 8.0, 4.0];
             const todayDayIndex = (new Date().getDay() + 6) % 7; // Lunes = 0
@@ -2801,7 +2808,7 @@ const App = {
             const activeCount = stats.active_count || 0;
             const incidentCount = stats.incidents || 0;
             const missingCount = (stats.missing_list ? stats.missing_list.length : 0) || 0;
-            
+
             // Si todo está a cero, mostramos un estado por defecto para evitar gráfico vacío
             const hasData = activeCount > 0 || incidentCount > 0 || missingCount > 0;
             const chartData = hasData ? [activeCount, incidentCount, missingCount] : [1, 0, 0];
@@ -2827,7 +2834,7 @@ const App = {
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: function(context) {
+                                label: function (context) {
                                     if (!hasData) return ' Sin fichajes registrados';
                                     return ` ${context.label}: ${context.raw}`;
                                 }
@@ -3017,7 +3024,7 @@ const App = {
                 const hasCoords = c.latitude !== null && c.longitude !== null;
                 const coordsText = hasCoords ? `${parseFloat(c.latitude).toFixed(6)}, ${parseFloat(c.longitude).toFixed(6)}` : 'Sin geolocalización';
                 const radiusText = c.geofence_radius ? `${c.geofence_radius}m` : '100m';
-                
+
                 return `
                     <div class="card" style="padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <div>
@@ -3095,7 +3102,7 @@ const App = {
         document.body.insertAdjacentHTML('beforeend', modalHtml);
 
         const modal = document.getElementById(modalId);
-        
+
         // Asignar controlador para obtener ubicación actual
         modal.querySelector('#btn-get-current-loc').addEventListener('click', () => {
             const btn = modal.querySelector('#btn-get-current-loc');
@@ -3251,7 +3258,7 @@ const App = {
             e.preventDefault();
             const formData = new FormData(e.target);
             formData.append('action', 'save_worker');
-            
+
             // VALIDACIÓN FRONTEND DE CONTRASEÑA
             const password = formData.get('password');
             if (password && (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password))) {
@@ -3331,11 +3338,11 @@ const App = {
         const list = document.getElementById('admin-clocks-list');
         list.innerHTML = 'Cargando...';
 
-        const res = await API.request('admin', 'GET', { 
-            action: 'get_all_clocks', 
-            start_date: startDate, 
-            end_date: endDate, 
-            user_id: userId 
+        const res = await API.request('admin', 'GET', {
+            action: 'get_all_clocks',
+            start_date: startDate,
+            end_date: endDate,
+            user_id: userId
         });
         if (res.status === 'success' && res.data.length > 0) {
             list.innerHTML = `
@@ -3352,21 +3359,21 @@ const App = {
                         </thead>
                         <tbody>
                             ${res.data.map(c => {
-                                const badgeClass = c.type === 'IN' ? 'badge badge-in' : 'badge badge-out';
-                                let actionButtons = `<button onclick='App.showClockEditModal(${JSON.stringify(c).replace(/'/g, "&apos;")})' style="background:none; border:none; color:var(--info); cursor:pointer">Editar</button>`;
-                                if (this.user.role === 'SUPER_MANAGER' && c.latitude && c.longitude) {
-                                    actionButtons += `<button onclick='App.showClockMapModal(${JSON.stringify(c).replace(/'/g, "&apos;")})' style="background:none; border:none; color:var(--accent); cursor:pointer; margin-left:12px;">Mapa</button>`;
-                                }
-                                return `
+                const badgeClass = c.type === 'IN' ? 'badge badge-in' : 'badge badge-out';
+                let actionButtons = `<button onclick='App.showClockEditModal(${JSON.stringify(c).replace(/'/g, "&apos;")})' style="background:none; border:none; color:var(--info); cursor:pointer">Editar</button>`;
+                if (this.user.role === 'SUPER_MANAGER' && c.latitude && c.longitude) {
+                    actionButtons += `<button onclick='App.showClockMapModal(${JSON.stringify(c).replace(/'/g, "&apos;")})' style="background:none; border:none; color:var(--accent); cursor:pointer; margin-left:12px;">Mapa</button>`;
+                }
+                return `
                                     <tr style="border-bottom: 1px solid var(--border);">
                                         <td style="padding:10px;"><strong>${c.worker_name}</strong></td>
                                         <td style="padding:10px;">${c.date}</td>
                                         <td style="padding:10px;"><span class="${badgeClass}">${c.type}</span></td>
-                                        <td style="padding:10px;">${c.real_time.substring(0,5)}</td>
+                                        <td style="padding:10px;">${c.real_time.substring(0, 5)}</td>
                                         <td style="padding:10px;">${actionButtons}</td>
                                     </tr>
                                 `;
-                            }).join('')}
+            }).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -3411,7 +3418,7 @@ const App = {
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
             data.action = 'edit_clock';
-            
+
             const res = await API.request('admin', 'POST', data);
             if (res.status === 'success') {
                 document.getElementById('modal').remove();
@@ -3435,7 +3442,7 @@ const App = {
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
                         <div>
                             <h3 style="margin:0; color:var(--text-main);">Ubicación del Fichaje</h3>
-                            <p style="font-size:0.8rem; color:var(--text-light); margin-top:4px;">${clock.worker_name} - ${clock.date} ${clock.real_time.substring(0,5)} (${clock.type === 'IN' ? 'Entrada' : 'Salida'})</p>
+                            <p style="font-size:0.8rem; color:var(--text-light); margin-top:4px;">${clock.worker_name} - ${clock.date} ${clock.real_time.substring(0, 5)} (${clock.type === 'IN' ? 'Entrada' : 'Salida'})</p>
                         </div>
                         <button onclick="document.getElementById('map-modal').remove()" style="background:none; border:none; color:var(--text-light); font-size:1.5rem; cursor:pointer; padding:5px; line-height: 1;">&times;</button>
                     </div>
@@ -3476,7 +3483,7 @@ const App = {
         }).addTo(map);
 
         // Añadir marcador para el fichaje
-        const popupText = `<strong>${clock.worker_name}</strong><br>${clock.type === 'IN' ? 'Entrada' : 'Salida'} a las ${clock.real_time.substring(0,5)}<br>${clock.is_out_of_range == 1 ? '<span style="color:var(--danger); font-weight:bold;">Fuera de Rango</span>' : '<span style="color:var(--accent); font-weight:bold;">En Rango</span>'}`;
+        const popupText = `<strong>${clock.worker_name}</strong><br>${clock.type === 'IN' ? 'Entrada' : 'Salida'} a las ${clock.real_time.substring(0, 5)}<br>${clock.is_out_of_range == 1 ? '<span style="color:var(--danger); font-weight:bold;">Fuera de Rango</span>' : '<span style="color:var(--accent); font-weight:bold;">En Rango</span>'}`;
         L.marker([clock.latitude, clock.longitude]).addTo(map)
             .bindPopup(popupText)
             .openPopup();
@@ -3551,8 +3558,8 @@ const App = {
                             ${statusBadge}
                         </div>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:var(--input-bg); border:1px solid var(--border); padding:10px; border-radius:8px; margin-bottom:10px; color:var(--text-main);">
-                            <div style="font-size:0.8rem;">Hora Obligatoria: <br><strong>${inc.mandatory_entry_time ? inc.mandatory_entry_time.substring(0,5) : '--:--'}</strong></div>
-                            <div style="font-size:0.8rem; text-align:right;">Fichaje Real: <br><strong style="color:var(--danger)">${inc.real_time.substring(0,5)}</strong></div>
+                            <div style="font-size:0.8rem;">Hora Obligatoria: <br><strong>${inc.mandatory_entry_time ? inc.mandatory_entry_time.substring(0, 5) : '--:--'}</strong></div>
+                            <div style="font-size:0.8rem; text-align:right;">Fichaje Real: <br><strong style="color:var(--danger)">${inc.real_time.substring(0, 5)}</strong></div>
                         </div>
                         ${inc.incident_comment ? `<div style="font-size:0.75rem; padding:8px; background:var(--input-bg); border-radius:5px; border:1px solid var(--border); margin-bottom:10px; color:var(--text-main);"><strong>Nota:</strong> ${inc.incident_comment}</div>` : ''}
                         <button onclick='App.showIncidentModal(${JSON.stringify(inc).replace(/'/g, "&apos;")})' class="btn" style="padding:8px; font-size:0.8rem; background:var(--input-bg); color:var(--text-light); border:1px solid var(--border); width:100%">GESTIONAR</button>
@@ -3599,7 +3606,7 @@ const App = {
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
             data.action = 'resolve_incident';
-            
+
             const res = await API.request('admin', 'POST', data);
             if (res.status === 'success') {
                 document.getElementById('modal').remove();
@@ -3635,14 +3642,14 @@ const App = {
                         <div class="form-group">
                             <label style="color:var(--text-light);">Mes</label>
                             <select name="month" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main);">
-                                ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>${new Date(2023, m-1).toLocaleString('es', {month: 'long'})}</option>`).join('')}
+                                ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>${new Date(2023, m - 1).toLocaleString('es', { month: 'long' })}</option>`).join('')}
                             </select>
                         </div>
                         <div class="form-group">
                             <label style="color:var(--text-light);">Año</label>
                             <select name="year" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main);">
                                 <option value="${currentYear}">${currentYear}</option>
-                                <option value="${currentYear-1}">${currentYear-1}</option>
+                                <option value="${currentYear - 1}">${currentYear - 1}</option>
                             </select>
                         </div>
                     </div>
@@ -3679,7 +3686,7 @@ const App = {
         const form = document.getElementById('report-form');
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
-        
+
         if (!data.user_id) return alert('Por favor, selecciona un trabajador');
 
         const res = await API.request('admin', 'GET', { action: 'get_report_data', ...data });
@@ -3692,12 +3699,12 @@ const App = {
     exportToPDF(data) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        
+
         // Estilo cabecera
         doc.setFontSize(22);
         doc.setTextColor(0, 184, 148);
         doc.text('Control de Horas', 105, 20, { align: 'center' });
-        
+
         doc.setFontSize(10);
         doc.setTextColor(100);
         doc.text('REGISTRO MENSUAL DE JORNADA LABORAL', 105, 28, { align: 'center' });
@@ -3707,16 +3714,16 @@ const App = {
         doc.setTextColor(0);
         doc.text(`Trabajador: ${data.worker.name}`, 15, 45);
         doc.text(`DNI/NIE: ${data.worker.dni || 'N/A'}`, 15, 51);
-        doc.text(`Mes: ${new Date(data.period.year, data.period.month-1).toLocaleString('es', {month: 'long'})} ${data.period.year}`, 150, 45);
+        doc.text(`Mes: ${new Date(data.period.year, data.period.month - 1).toLocaleString('es', { month: 'long' })} ${data.period.year}`, 150, 45);
 
         // Procesar datos para la tabla
         let totalSeconds = 0;
         const tableData = [];
         const clocksByDate = {};
-        
+
         data.clocks.forEach(c => {
             if (!clocksByDate[c.date]) clocksByDate[c.date] = { in: [], out: [] };
-            clocksByDate[c.date][c.type.toLowerCase()].push(c.real_time.substring(0,5));
+            clocksByDate[c.date][c.type.toLowerCase()].push(c.real_time.substring(0, 5));
         });
 
         Object.keys(clocksByDate).sort().forEach(date => {
@@ -3724,8 +3731,8 @@ const App = {
             const entries = day.in;
             const exits = day.out;
             const max = Math.max(entries.length, exits.length);
-            
-            for(let i=0; i<max; i++) {
+
+            for (let i = 0; i < max; i++) {
                 let diffText = '-';
                 if (entries[i] && exits[i]) {
                     const start = new Date(`2000-01-01 ${entries[i]}`);
@@ -3753,7 +3760,7 @@ const App = {
 
         const totalHours = Math.floor(totalSeconds / 3600);
         const totalMinutes = Math.floor((totalSeconds % 3600) / 60);
-        
+
         const finalY = doc.lastAutoTable.finalY + 15;
         doc.setFontSize(12);
         doc.setFont(undefined, 'bold');
@@ -3770,7 +3777,7 @@ const App = {
         if (data.signature && data.signature.signature_data) {
             try {
                 doc.addImage(data.signature.signature_data, 'PNG', 127.5, finalY + 18, 45, 20);
-                
+
                 doc.setFontSize(7);
                 doc.setTextColor(120);
                 doc.text(`Firmado digitalmente el: ${new Date(data.signature.signed_at).toLocaleString('es-ES')}`, 120, finalY + 52);
@@ -3804,7 +3811,7 @@ const App = {
     async exportClocksToCSV() {
         const today = new Date().toISOString().split('T')[0];
         const res = await API.request('admin', 'GET', { action: 'get_all_clocks', date: today });
-        
+
         if (res.status === 'success') {
             let csv = 'Trabajador,Fecha,Hora Real,Hora Registrada,Tipo,Turno,Ajustado\n';
             res.data.forEach(c => {
@@ -3866,7 +3873,7 @@ const App = {
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom:10px;">
                         <div>
                             <div style="font-weight: 700; font-size:1.1rem;">${s.name}</div>
-                            <div style="font-size: 0.85rem; color: var(--text-light);">${s.start_time.substring(0,5)} - ${s.end_time.substring(0,5)}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">${s.start_time.substring(0, 5)} - ${s.end_time.substring(0, 5)}</div>
                         </div>
                         <div style="display:flex; gap:10px;">
                             <button onclick="App.showShiftModal(${JSON.stringify(s).replace(/"/g, '&quot;')})" style="background:none; border:none; color: var(--info); cursor:pointer">Editar</button>
@@ -3922,7 +3929,7 @@ const App = {
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
             data.action = 'save_shift';
-            
+
             const res = await API.request('admin', 'POST', data);
             if (res.status === 'success') {
                 document.getElementById('modal-shift').remove();
@@ -4002,9 +4009,9 @@ const App = {
         const start = document.getElementById('filter-log-start').value;
         const end = document.getElementById('filter-log-end').value;
 
-        const res = await API.request('admin', 'GET', { 
-            action: 'get_logs', 
-            user_id: userId, 
+        const res = await API.request('admin', 'GET', {
+            action: 'get_logs',
+            user_id: userId,
             search: search,
             start_date: start,
             end_date: end
@@ -4020,7 +4027,7 @@ const App = {
                             <strong style="color:var(--primary)">${log.user_name}</strong> ${log.action}
                         </div>
                         <div style="font-size:0.65rem; color:var(--text-light); margin-top:3px;">
-                            ${new Date(log.created_at).toLocaleString('es-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}
+                            ${new Date(log.created_at).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                         </div>
                     </div>
                 </div>
@@ -4032,7 +4039,7 @@ const App = {
         const form = document.getElementById('report-form');
         const month = form.querySelector('[name="month"]').value;
         const year = form.querySelector('[name="year"]').value;
-        
+
         const btn = event.target;
         const originalText = btn.textContent;
         btn.disabled = true;
@@ -4071,7 +4078,7 @@ const App = {
                 const wsClocks = XLSX.utils.json_to_sheet(clockRows);
                 XLSX.utils.book_append_sheet(wb, wsClocks, "Detalle Maestro");
 
-                const monthName = new Date(year, month-1).toLocaleString('es', {month: 'long'});
+                const monthName = new Date(year, month - 1).toLocaleString('es', { month: 'long' });
                 XLSX.writeFile(wb, `Informe_Global_Plantilla_${monthName}_${year}.xlsx`);
             } else {
                 alert('Error: ' + res.message);
@@ -4086,7 +4093,7 @@ const App = {
 
     async renderAdminBackups() {
         if (this.user.role !== 'SUPER_MANAGER') return this.navigate('home');
-        
+
         document.getElementById('app').innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
                 <button onclick="App.navigate('admin')" style="background:none; border:none; cursor:pointer; color:var(--text-main)">
@@ -4214,7 +4221,7 @@ const App = {
             // Codificar las respuestas en base64url para enviar al servidor
             const clientDataJSON = btoa(String.fromCharCode(...new Uint8Array(credential.response.clientDataJSON)))
                 .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-            
+
             const attestationObject = btoa(String.fromCharCode(...new Uint8Array(credential.response.attestationObject)))
                 .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 
@@ -4266,13 +4273,13 @@ const App = {
 
             const clientDataJSON = btoa(String.fromCharCode(...new Uint8Array(assertion.response.clientDataJSON)))
                 .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-            
+
             const authenticatorData = btoa(String.fromCharCode(...new Uint8Array(assertion.response.authenticatorData)))
                 .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-            
+
             const signature = btoa(String.fromCharCode(...new Uint8Array(assertion.response.signature)))
                 .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-            
+
             const credentialId = assertion.id;
 
             const verifyRes = await API.webauthnLoginVerify(credentialId, clientDataJSON, authenticatorData, signature);
@@ -4347,28 +4354,28 @@ const App = {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
-        
+
         const fileInput = document.getElementById('profile-avatar-input');
         fileInput.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            
+
             const previewEl = document.getElementById('profile-avatar-preview');
             if (previewEl) {
                 previewEl.classList.add('avatar-uploading');
             }
             fileInput.disabled = true;
-            
+
             const formData = new FormData();
             formData.append('action', 'upload_avatar');
             formData.append('avatar', file);
-            
+
             try {
                 const res = await API.request('worker', 'POST', formData);
                 if (res.status === 'success') {
                     this.user.avatar = res.avatar;
                     sessionStorage.setItem('ch_user', JSON.stringify(this.user));
-                    
+
                     document.getElementById('profile-modal').remove();
                     this.showProfileModal();
                     this.navigate(this.currentPage);
@@ -4385,7 +4392,7 @@ const App = {
                 fileInput.disabled = false;
             }
         });
-        
+
         const deleteBtn = document.getElementById('profile-avatar-delete-btn');
         if (deleteBtn) {
             deleteBtn.addEventListener('click', async () => {
@@ -4395,7 +4402,7 @@ const App = {
                         if (res.status === 'success') {
                             this.user.avatar = null;
                             sessionStorage.setItem('ch_user', JSON.stringify(this.user));
-                            
+
                             document.getElementById('profile-modal').remove();
                             this.showProfileModal();
                             this.navigate(this.currentPage);
