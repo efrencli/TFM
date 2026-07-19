@@ -387,6 +387,47 @@ const App = {
         const isSuperAdmin = this.user.role === 'SUPER_MANAGER';
         document.body.classList.toggle('is-super-admin', isSuperAdmin);
 
+        // Inyectar reglas CSS necesarias si no existen en el servidor (compatibilidad)
+        if (!document.getElementById('dynamic-role-styles')) {
+            const style = document.createElement('style');
+            style.id = 'dynamic-role-styles';
+            style.textContent = `
+                #nav-admin, .admin-only-desktop, .super-admin-only-desktop { display: none; }
+                body.is-admin #nav-admin, body.is-super-admin #nav-admin { display: flex; }
+                @media (min-width: 768px) {
+                    body.is-admin .admin-only-desktop { display: flex; }
+                    body.is-super-admin .super-admin-only-desktop { display: flex; }
+                    body.is-admin .nav-item[data-page="requests"],
+                    body.is-admin .nav-item[data-page="absences"],
+                    body.is-admin .nav-item[data-page="history"] { display: none !important; }
+                    .mobile-only-admin-grid { display: none !important; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Inyectar enlaces de superadmin en el sidebar si no existen
+        if (isSuperAdmin && !document.querySelector('[data-page="admin_centers"]')) {
+            const nav = document.getElementById('bottom-nav');
+            if (nav) {
+                const superLinks = [
+                    { page: 'admin_centers', label: 'Centros', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>' },
+                    { page: 'admin_areas', label: 'Áreas', icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>' },
+                    { page: 'admin_backups', label: 'Backups', icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>' },
+                    { page: 'admin_logs', label: 'Logs', icon: '<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>' },
+                ];
+                superLinks.forEach(({ page, label, icon }) => {
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.className = 'nav-item super-admin-only-desktop';
+                    a.setAttribute('data-page', page);
+                    a.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg><span>${label}</span>`;
+                    a.addEventListener('click', (e) => { e.preventDefault(); App.navigate(page); });
+                    nav.appendChild(a);
+                });
+            }
+        }
+
         // Solicitar permisos de notificación nativa
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
