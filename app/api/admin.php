@@ -722,6 +722,15 @@ try {
             sendResponse('success', 'Centro guardado');
             break;
 
+        case 'delete_center':
+            if ($_SESSION['role'] !== 'SUPER_MANAGER') sendResponse('error', 'No autorizado');
+            $id = $input['id'] ?? null;
+            if (!$id) sendResponse('error', 'ID no proporcionado');
+            $stmt = $pdo->prepare("DELETE FROM centers WHERE id = ?");
+            $stmt->execute([$id]);
+            ob_clean(); sendResponse('success', 'Centro eliminado');
+            break;
+
         case 'get_areas':
             $stmt = $pdo->query("SELECT * FROM areas ORDER BY name ASC");
             ob_clean(); sendResponse('success', 'Áreas listadas', $stmt->fetchAll());
@@ -733,6 +742,15 @@ try {
             if ($id) { $stmt = $pdo->prepare("UPDATE areas SET name = ? WHERE id = ?"); $stmt->execute([$name, $id]); }
             else { $stmt = $pdo->prepare("INSERT INTO areas (name) VALUES (?)"); $stmt->execute([$name]); }
             ob_clean(); sendResponse('success', 'Área guardada');
+            break;
+
+        case 'delete_area':
+            if ($_SESSION['role'] !== 'SUPER_MANAGER') sendResponse('error', 'No autorizado');
+            $id = $input['id'] ?? null;
+            if (!$id) sendResponse('error', 'ID no proporcionado');
+            $stmt = $pdo->prepare("DELETE FROM areas WHERE id = ?");
+            $stmt->execute([$id]);
+            ob_clean(); sendResponse('success', 'Área eliminada');
             break;
 
         case 'get_requests':

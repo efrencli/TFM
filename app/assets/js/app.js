@@ -384,6 +384,8 @@ const App = {
         
         const isAdmin = this.user.role === 'MANAGER' || this.user.role === 'SUPER_MANAGER';
         document.body.classList.toggle('is-admin', isAdmin);
+        const isSuperAdmin = this.user.role === 'SUPER_MANAGER';
+        document.body.classList.toggle('is-super-admin', isSuperAdmin);
 
         // Solicitar permisos de notificación nativa
         if ('Notification' in window && Notification.permission === 'default') {
@@ -771,6 +773,7 @@ const App = {
 
     renderLogin() {
         document.body.classList.remove('is-admin');
+        document.body.classList.remove('is-super-admin');
         document.getElementById('bottom-nav').style.display = 'none';
         document.getElementById('global-logout-btn').style.display = 'none';
         document.getElementById('notifications-btn').style.display = 'none';
@@ -1514,6 +1517,7 @@ const App = {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </div>
                 </div>
+                ${this.user.role === 'SUPER_MANAGER' ? `
                 <div class="card" onclick="App.navigate('admin_centers')" style="padding:15px; margin:0; cursor:pointer;">
                     <div style="display: flex; align-items: center; justify-content: space-between; font-size:0.85rem;">
                         <span>Gestión de Centros</span>
@@ -1526,11 +1530,16 @@ const App = {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
                     </div>
                 </div>
-                ${this.user.role === 'SUPER_MANAGER' ? `
                 <div class="card" onclick="App.navigate('admin_backups')" style="padding:15px; margin:0; cursor:pointer; border-left: 3px solid var(--accent-purple);">
                     <div style="display: flex; align-items: center; justify-content: space-between; font-size:0.85rem; color:var(--accent-purple); font-weight:700;">
                         <span>Copias de Seguridad (Backups)</span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>
+                    </div>
+                </div>
+                <div class="card" onclick="App.navigate('admin_logs')" style="padding:15px; margin:0; cursor:pointer; border-left: 3px solid var(--accent-purple);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; font-size:0.85rem; color:var(--accent-purple); font-weight:700;">
+                        <span>Auditoría (Logs)</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
                     </div>
                 </div>
                 ` : ''}
@@ -2869,6 +2878,11 @@ const App = {
     },
 
     async renderAdminAreas() {
+        if (this.user.role !== 'SUPER_MANAGER') {
+            this.navigate('admin');
+            return;
+        }
+
         document.getElementById('app').innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
                 <button onclick="App.navigate('admin')" style="background:none; border:none; cursor:pointer">
@@ -2895,6 +2909,7 @@ const App = {
     },
 
     showAreaModal(area = null) {
+        if (this.user.role !== 'SUPER_MANAGER') return;
         const modalHtml = `
             <div id="modal-area" style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px;">
                 <div class="card" style="width:100%; max-width:400px; background: var(--card-bg); border: 1px solid var(--border); padding: 20px;">
@@ -2939,6 +2954,11 @@ const App = {
     },
 
     async renderAdminCenters() {
+        if (this.user.role !== 'SUPER_MANAGER') {
+            this.navigate('admin');
+            return;
+        }
+
         document.getElementById('app').innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
                 <button onclick="App.navigate('admin')" style="background:none; border:none; cursor:pointer">
@@ -2982,6 +3002,7 @@ const App = {
     },
 
     showCenterModal(center = null) {
+        if (this.user.role !== 'SUPER_MANAGER') return;
         const modalId = 'modal-center';
         const existing = document.getElementById(modalId);
         if (existing) existing.remove();

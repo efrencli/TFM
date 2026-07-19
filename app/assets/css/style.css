@@ -272,11 +272,13 @@ input:focus, select:focus, textarea:focus {
 
 /* Control de visibilidad de menús administrativos */
 #nav-admin,
-.admin-only-desktop {
+.admin-only-desktop,
+.super-admin-only-desktop {
     display: none;
 }
 
-body.is-admin #nav-admin {
+body.is-admin #nav-admin,
+body.is-super-admin #nav-admin {
     display: flex;
 }
 
@@ -731,9 +733,14 @@ tr:last-child td {
         display: flex;
     }
 
+    body.is-super-admin .super-admin-only-desktop {
+        display: flex;
+    }
+
     /* Ocultar opciones personales de trabajador para administradores en escritorio */
     body.is-admin .nav-item[data-page="requests"],
-    body.is-admin .nav-item[data-page="absences"] {
+    body.is-admin .nav-item[data-page="absences"],
+    body.is-admin .nav-item[data-page="history"] {
         display: none !important;
     }
 
