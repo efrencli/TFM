@@ -105,3 +105,6 @@ node_modules/
 # Ignorar archivos y carpetas de pruebas locales
 app/debug.php
 scratch/
+
+# Ignorar videos grandes que superan el límite de GitHub
+TFM_video.mp4
